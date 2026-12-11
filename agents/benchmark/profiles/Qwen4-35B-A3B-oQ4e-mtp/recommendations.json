@@ -1,0 +1,10 @@
+{
+  "applied": false,
+  "basis": "speed only (tokens/s, or time to first token); answer quality is NOT measured",
+  "bots": {},
+  "model_id": "Qwen4-35B-A3B-oQ4e-mtp",
+  "note": "empty until a dial sweep runs for this model",
+  "source": "aggregated from the per-bot <bot>/recommendations.json files of this model",
+  "status": "proposed",
+  "updated": "2026-12-10T17:07:14-08:00"
+}

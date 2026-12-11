@@ -1,0 +1,21 @@
+{
+  "agent_frontmatter": {
+    "backend": "local",
+    "description": "Sources-only answers from Blake's Second Brain and the help wiki",
+    "emoji": "📚",
+    "model": "Qwen4-35B-A3B-oQ4e-mtp",
+    "name": "Librarian",
+    "skills": "[rag-lookup, horizon-help-wiki]",
+    "slug": "librarian"
+  },
+  "backend": "local",
+  "bot": "librarian",
+  "bot_params": null,
+  "dry_run": false,
+  "model": "Qwen4-35B-A3B-oQ4e-mtp",
+  "rows_added": 1,
+  "run_id": "sw-1210-151900-librarian",
+  "run_model": "Qwen4-35B-A3B-oQ4e-mtp",
+  "thinking_budget": null,
+  "timestamp": "2026-12-10T15:28:29-08:00"
+}

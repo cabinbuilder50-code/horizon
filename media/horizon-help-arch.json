@@ -1,0 +1,349 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "Horizon architecture",
+  "quality_profile": "standard",
+  "views": [
+   {
+    "id": "bots",
+    "label": "Bots: agents/ (agent.md)",
+    "focus": [
+     "agents",
+     "skills",
+     "prompts"
+    ],
+    "note": "agents/<slug>/agent.md is the source of bot behaviour; prompts/ is the legacy fallback. Each agent's skills list names skills/<name>/skill.md."
+   },
+   {
+    "id": "page",
+    "label": "Chat page: Bot row and bot pill",
+    "focus": [
+     "browser",
+     "optmenu",
+     "server"
+    ],
+    "note": "The olive picker/Tools dropdown has a Bot row; clicking the input-bar bot pill opens a read-only view of that bot's agent.md."
+   },
+   {
+    "id": "models",
+    "label": "Models and tools",
+    "focus": [
+     "server",
+     "studio",
+     "xai",
+     "leia"
+    ],
+    "note": "horizon-server routes to Qwen on the Studio or Grok on api.x.ai; Leia gates MCP tools."
+   }
+  ]
+ },
+ "layout": {
+  "mode": "grid",
+  "cols": 5,
+  "gapX": 160,
+  "gapY": 90
+ },
+ "components": [
+  {
+   "id": "prompts",
+   "type": "database",
+   "label": "prompts/",
+   "sublabel": "legacy fallback: horizon + grok",
+   "row": 0,
+   "col": 0
+  },
+  {
+   "id": "config",
+   "type": "database",
+   "label": "horizon.json",
+   "sublabel": "models, MCP, Cage",
+   "row": 0,
+   "col": 1
+  },
+  {
+   "id": "archify",
+   "type": "backend",
+   "label": "Archify CLI",
+   "sublabel": "node archify.mjs",
+   "row": 0,
+   "col": 2
+  },
+  {
+   "id": "media",
+   "type": "database",
+   "label": "media/",
+   "sublabel": "archify-*.html, grok-*",
+   "row": 0,
+   "col": 3
+  },
+  {
+   "id": "browser",
+   "type": "frontend",
+   "label": "Browser chat page",
+   "sublabel": "Bot row, bot pill, Tools",
+   "row": 1,
+   "col": 0
+  },
+  {
+   "id": "server",
+   "type": "backend",
+   "label": "horizon-server",
+   "sublabel": "127.0.0.1:8091, /horizon/agents",
+   "tag": "Rust",
+   "row": 1,
+   "col": 1
+  },
+  {
+   "id": "studio",
+   "type": "backend",
+   "label": "Studio oMLX",
+   "sublabel": "<STUDIO_LAN_IP>:8000, Qwen",
+   "row": 1,
+   "col": 2
+  },
+  {
+   "id": "searx",
+   "type": "external",
+   "label": "SearXNG",
+   "sublabel": "localweb MCP search",
+   "row": 1,
+   "col": 3,
+   "tag": "localweb__search exempt"
+  },
+  {
+   "id": "xai",
+   "type": "cloud",
+   "label": "api.x.ai",
+   "sublabel": "Grok chat, media, search, code",
+   "tag": "leaves LAN",
+   "row": 2,
+   "col": 0
+  },
+  {
+   "id": "alba",
+   "type": "backend",
+   "label": "alba-omlx-speak",
+   "sublabel": "Cage, --seat horizon",
+   "row": 3,
+   "col": 0
+  },
+  {
+   "id": "playwright",
+   "type": "backend",
+   "label": "Playwright MCP",
+   "sublabel": "mcp/playwright, Chromium",
+   "row": 2,
+   "col": 2
+  },
+  {
+   "id": "hzdev",
+   "type": "backend",
+   "label": "hz-dev MCP",
+   "sublabel": "hz__ file tools, hz__git_status",
+   "row": 2,
+   "col": 1
+  },
+  {
+   "id": "optmenu",
+   "type": "frontend",
+   "label": "Olive options menu",
+   "sublabel": "model popover + Tools strip",
+   "row": 3,
+   "col": 1
+  },
+  {
+   "id": "addmodel",
+   "type": "frontend",
+   "label": "Add new model",
+   "sublabel": "item in the Tools strip",
+   "row": 3,
+   "col": 2
+  },
+  {
+   "id": "roadmap",
+   "type": "database",
+   "label": "Roadmap page",
+   "sublabel": "add-model plan (planned)",
+   "tag": "planned",
+   "row": 3,
+   "col": 3
+  },
+  {
+   "id": "leia",
+   "type": "security",
+   "label": "Leia",
+   "sublabel": "MCP tool gate",
+   "tag": "gate",
+   "pos": [
+    475,
+    311
+   ],
+   "size": [
+    120,
+    60
+   ]
+  },
+  {
+   "id": "skills",
+   "type": "security",
+   "label": "skills/",
+   "sublabel": "skill.md + skill-index.md",
+   "tag": "gate",
+   "row": 2,
+   "col": 3
+  },
+  {
+   "id": "agents",
+   "type": "database",
+   "label": "agents/ (agent.md)",
+   "sublabel": "🌅 Horizon, ☁️ Zenith",
+   "row": 0,
+   "col": 4
+  }
+ ],
+ "connections": [
+  {
+   "id": "browser-to-server",
+   "from": "browser",
+   "to": "server",
+   "label": "chat, /help",
+   "variant": "emphasis"
+  },
+  {
+   "id": "server-to-studio",
+   "from": "server",
+   "to": "studio",
+   "label": "Qwen chat, MCP",
+   "variant": "default"
+  },
+  {
+   "id": "studio-to-searx",
+   "from": "studio",
+   "to": "searx",
+   "label": "localweb search",
+   "variant": "default"
+  },
+  {
+   "id": "server-to-xai",
+   "from": "server",
+   "to": "xai",
+   "label": "xai/ models",
+   "variant": "security",
+   "labelDx": -30
+  },
+  {
+   "id": "server-to-archify",
+   "from": "server",
+   "to": "archify",
+   "label": "/diagram",
+   "variant": "default"
+  },
+  {
+   "id": "archify-to-media",
+   "from": "archify",
+   "to": "media",
+   "label": "writes HTML",
+   "variant": "default"
+  },
+  {
+   "id": "server-to-alba",
+   "from": "server",
+   "to": "alba",
+   "label": "Cage",
+   "variant": "dashed"
+  },
+  {
+   "id": "server-to-playwright",
+   "from": "leia",
+   "to": "playwright",
+   "label": "local MCP",
+   "variant": "default",
+   "fromSide": "bottom",
+   "toSide": "top",
+   "labelDx": 30
+  },
+  {
+   "id": "server-to-prompts",
+   "from": "server",
+   "to": "prompts",
+   "label": "reads",
+   "variant": "dashed"
+  },
+  {
+   "id": "server-to-config",
+   "from": "server",
+   "to": "config",
+   "label": "reads",
+   "variant": "dashed"
+  },
+  {
+   "id": "server-to-hzdev",
+   "from": "leia",
+   "to": "hzdev",
+   "label": "hz__",
+   "variant": "default",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "id": "optmenu-to-addmodel",
+   "from": "optmenu",
+   "to": "addmodel",
+   "label": "lists",
+   "variant": "default"
+  },
+  {
+   "id": "addmodel-to-roadmap",
+   "from": "addmodel",
+   "to": "roadmap",
+   "label": "opens (planned)",
+   "variant": "dashed"
+  },
+  {
+   "id": "to-leia",
+   "from": "server",
+   "to": "leia",
+   "label": "tool calls",
+   "variant": "emphasis",
+   "fromSide": "right",
+   "toSide": "top"
+  },
+  {
+   "id": "leia-skills",
+   "from": "leia",
+   "to": "skills",
+   "label": "skill mode",
+   "variant": "default",
+   "labelDx": 30
+  },
+  {
+   "id": "agents-to-skills",
+   "from": "agents",
+   "to": "skills",
+   "label": "skills: [horizon-console]",
+   "variant": "default"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Inside horizon-server",
+   "items": [
+    "router, slash intercepts: /image /video /diagram /help",
+    "prompt loader, MCP filter, Responses bridge",
+    "Cage spawner, media server"
+   ]
+  },
+  {
+   "dot": "cyan",
+   "title": "Reading this map",
+   "items": [
+    "dashed: read or optional",
+    "red: leaves the LAN (api.x.ai)",
+    "wiki: /horizon/help",
+    "planned: roadmap page, not built yet"
+   ]
+  }
+ ]
+}

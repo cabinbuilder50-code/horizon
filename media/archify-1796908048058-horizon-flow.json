@@ -1,0 +1,83 @@
+{
+  "diagram_type": "sequence",
+  "messages": [
+    {
+      "from": "user",
+      "id": "m1",
+      "label": "Send prompt",
+      "to": "frontend",
+      "y": 170
+    },
+    {
+      "from": "frontend",
+      "id": "m2",
+      "label": "POST /v1/chat/completions",
+      "to": "backend",
+      "y": 206
+    },
+    {
+      "from": "backend",
+      "id": "m3",
+      "label": "Prompt with context",
+      "to": "model",
+      "variant": "default",
+      "y": 242
+    },
+    {
+      "from": "model",
+      "id": "m4",
+      "label": "Generated response",
+      "to": "backend",
+      "variant": "default",
+      "y": 278
+    },
+    {
+      "from": "backend",
+      "id": "m5",
+      "label": "Rendered reply",
+      "to": "frontend",
+      "variant": "return",
+      "y": 314
+    },
+    {
+      "from": "frontend",
+      "id": "m6",
+      "label": "Display result",
+      "to": "user",
+      "variant": "return",
+      "y": 350
+    }
+  ],
+  "meta": {
+    "column_fit": "spread",
+    "quality_profile": "standard",
+    "title": "Horizon Sequence Diagram",
+    "viewBox": [
+      900,
+      480
+    ]
+  },
+  "participants": [
+    {
+      "id": "user",
+      "label": "User",
+      "type": "external"
+    },
+    {
+      "id": "frontend",
+      "label": "Web Page",
+      "type": "frontend"
+    },
+    {
+      "id": "backend",
+      "label": "Horizon Server",
+      "type": "backend"
+    },
+    {
+      "id": "model",
+      "label": "Qwen Model",
+      "type": "backend"
+    }
+  ],
+  "schema_version": 1
+}

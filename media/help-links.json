@@ -1,0 +1,16 @@
+{
+  "links": [
+    {
+      "label": "Open reference wiki",
+      "href": "/horizon/help"
+    },
+    {
+      "label": "Open architecture diagram",
+      "href": "/horizon/media/horizon-help-arch.html"
+    },
+    {
+      "label": "Open Horizon repository",
+      "href": "http://<DESKTOP_LAN_IP>:3300/blake/horizon"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "components": [
+    {
+      "col": 0,
+      "id": "browser",
+      "label": "Browser",
+      "row": 0,
+      "type": "frontend"
+    },
+    {
+      "col": 1,
+      "id": "server",
+      "label": "Horizon Server",
+      "row": 0,
+      "type": "backend"
+    },
+    {
+      "col": 2,
+      "id": "studio",
+      "label": "Studio oMLX",
+      "row": 0,
+      "sublabel": "Qwen",
+      "type": "cloud"
+    }
+  ],
+  "connections": [
+    {
+      "from": "browser",
+      "id": "c1",
+      "label": "HTTP",
+      "to": "server",
+      "variant": "default"
+    },
+    {
+      "from": "server",
+      "id": "c2",
+      "label": "Proxy",
+      "to": "studio",
+      "variant": "default"
+    }
+  ],
+  "diagram_type": "architecture",
+  "layout": {
+    "cols": 3,
+    "gapX": 160,
+    "gapY": 90,
+    "mode": "grid"
+  },
+  "meta": {
+    "quality_profile": "standard",
+    "title": "Horizon Request Flow"
+  },
+  "schema_version": 1
+}

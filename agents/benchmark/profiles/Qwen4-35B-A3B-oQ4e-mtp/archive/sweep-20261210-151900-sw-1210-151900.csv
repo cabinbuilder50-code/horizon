@@ -1,0 +1,5 @@
+timestamp,run_id,bot,model,thinking_budget,ttfb_seconds,prefill_seconds,prefill_source,generation_seconds,tokens_per_second,prompt_tokens,output_tokens,cached_tokens,cache_hit_pct,mtp_accept_pct,mtp_lines,context_window,context_used_pct,studio_match
+2026-12-10T15:19:00-08:00,sw-1210-151900-archivist,archivist,Qwen4-35B-A3B-oQ4e-mtp,,3.52,5.71,omlx stream_model_ttft,191.4,54.8,3643,10365,,,80.5,3,262144,1.39,dt=0s
+2026-12-10T15:22:16-08:00,sw-1210-151900-horizon,horizon,Qwen4-35B-A3B-oQ4e-mtp,,0.14,10.17,omlx stream_model_ttft,205.79,53.3,7176,10436,,,78.7,1,262144,2.74,dt=0s
+2026-12-10T15:25:42-08:00,sw-1210-151900-librarian,librarian,Qwen4-35B-A3B-oQ4e-mtp,,0.03,15.19,omlx stream_model_ttft,165.96,54.0,7449,8147,,,78.7,2,262144,2.84,dt=0s
+2026-12-10T15:28:29-08:00,sw-1210-151900-scout,scout,Qwen4-35B-A3B-oQ4e-mtp,,0.15,15.1,omlx stream_model_ttft,213.85,54.0,7372,10727,,,78.8,2,262144,2.81,dt=0s

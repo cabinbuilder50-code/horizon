@@ -1,0 +1,88 @@
+{
+  "components": [
+    {
+      "col": 0,
+      "id": "cdn",
+      "label": "CDN",
+      "row": 0,
+      "type": "cloud"
+    },
+    {
+      "col": 1,
+      "id": "load_balancer",
+      "label": "Load Balancer",
+      "row": 0,
+      "type": "backend"
+    },
+    {
+      "col": 2,
+      "id": "app_server_1",
+      "label": "App Server 1",
+      "row": 0,
+      "type": "backend"
+    },
+    {
+      "col": 2,
+      "id": "app_server_2",
+      "label": "App Server 2",
+      "row": 1,
+      "type": "backend"
+    },
+    {
+      "col": 3,
+      "id": "postgres",
+      "label": "Postgres",
+      "row": 0,
+      "type": "database"
+    }
+  ],
+  "connections": [
+    {
+      "from": "cdn",
+      "id": "cdn-to-lb",
+      "label": "request",
+      "to": "load_balancer",
+      "variant": "default"
+    },
+    {
+      "from": "load_balancer",
+      "id": "lb-to-app1",
+      "label": "route",
+      "to": "app_server_1",
+      "variant": "default"
+    },
+    {
+      "from": "load_balancer",
+      "id": "lb-to-app2",
+      "label": "route",
+      "to": "app_server_2",
+      "variant": "default"
+    },
+    {
+      "from": "app_server_1",
+      "id": "app1-to-db",
+      "label": "query",
+      "to": "postgres",
+      "variant": "default"
+    },
+    {
+      "from": "app_server_2",
+      "id": "app2-to-db",
+      "label": "query",
+      "to": "postgres",
+      "variant": "default"
+    }
+  ],
+  "diagram_type": "architecture",
+  "layout": {
+    "cols": 4,
+    "gapX": 160,
+    "gapY": 90,
+    "mode": "grid"
+  },
+  "meta": {
+    "quality_profile": "standard",
+    "title": "Web Application Architecture"
+  },
+  "schema_version": 1
+}

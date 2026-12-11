@@ -1,0 +1,10 @@
+timestamp,run_id,bot,model,thinking_budget,ttfb_seconds,prefill_seconds,prefill_source,generation_seconds,tokens_per_second,prompt_tokens,output_tokens,cached_tokens,cache_hit_pct,mtp_accept_pct,mtp_lines,context_window,context_used_pct,studio_match
+2026-12-10T14:16:54-08:00,archivist-qwen4-35b-a3b-oq4e-mtp-1796940954,archivist,grok-4.3,,6.43,6.43,ttfb,0.0,,10987,367,10624,96.7,,,1000000,1.1,n/a (grok)
+2026-12-10T14:18:19-08:00,archivist-qwen4-35b-a3b-oq4e-mtp-1796940954,archivist,grok-4.3,,4.19,4.19,ttfb,0.0,,11366,212,128,1.1,,,1000000,1.14,n/a (grok)
+2026-12-10T14:18:24-08:00,archivist-qwen4-35b-a3b-oq4e-mtp-1796940954,archivist,grok-4.3,,3.2,3.2,ttfb,0.0,,11625,156,11264,96.9,,,1000000,1.16,n/a (grok)
+2026-12-10T14:35:00-08:00,archivist-r1,archivist,grok-4.3,,3.82,3.82,ttfb,0.0,,10634,228,10496,98.7,,,1000000,1.06,n/a (grok)
+2026-12-10T14:36:28-08:00,archivist-r1,archivist,grok-4.3,,3.31,3.31,ttfb,0.0,,9165,238,2560,27.9,,,1000000,0.92,n/a (grok)
+2026-12-10T14:36:31-08:00,archivist-r1,archivist,grok-4.3,,1.14,1.14,ttfb,0.0,,10203,56,9088,89.1,,,1000000,1.02,n/a (grok)
+2026-12-10T14:36:32-08:00,archivist-r1,archivist,grok-4.3,,4.32,4.32,ttfb,0.0,,10587,332,9216,87.1,,,1000000,1.06,n/a (grok)
+2026-12-10T14:36:37-08:00,archivist-r1,archivist,grok-4.3,,4.98,4.98,ttfb,0.0,,10693,330,10496,98.2,,,1000000,1.07,n/a (grok)
+2026-12-10T15:19:00-08:00,sw-1210-151900-archivist,archivist,Qwen4-35B-A3B-oQ4e-mtp,,3.52,5.71,omlx stream_model_ttft,191.4,54.8,3643,10365,,,80.5,3,262144,1.39,dt=0s

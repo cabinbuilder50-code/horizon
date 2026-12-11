@@ -1,0 +1,142 @@
+<section id="quickref">
+<h2>Command and tool quick reference</h2>
+<table>
+<thead><tr><th>Command or tool</th><th>What it does</th><th>Works with</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><code>/image &lt;prompt&gt;</code></td><td>One image from the Grok image model, shown inline, saved to <code>~/horizon/media</code>. Earlier image prompt is used as context for revisions.</td><td>Grok model only</td><td><code>/image a lighthouse at dusk</code></td></tr>
+<tr><td><code>/image new &lt;prompt&gt;</code></td><td>Same, ignoring earlier context.</td><td>Grok model only</td><td><code>/image new a red kite over a field</code></td></tr>
+<tr><td><code>/video &lt;prompt&gt;</code></td><td>Short clip, shown inline as mp4. Animates the most recent image in the chat by default.</td><td>Grok model only</td><td><code>/video make the UFO beams pulse</code></td></tr>
+<tr><td><code>/video new &lt;prompt&gt;</code></td><td>Text-to-video only; no source image, no earlier context.</td><td>Grok model only</td><td><code>/video new waves on a beach</code></td></tr>
+<tr><td><code>/video &lt;prompt&gt; media/grok-img-&lt;id&gt;.jpg</code></td><td>Animate a specific saved image.</td><td>Grok model only</td><td><code>/video slow zoom media/grok-img-1796633224125-1.jpg</code></td></tr>
+<tr><td><code>/diagram &lt;description&gt;</code></td><td>Interactive Archify diagram (architecture or sequence), with an Open link.</td><td>Any model</td><td><code>/diagram browser to server to model</code></td></tr>
+<tr><td><code>/new</code></td><td>Fresh model context: inserts a divider; earlier messages stay visible but are not sent.</td><td>Page, any model</td><td><code>/new</code></td></tr>
+<tr><td><code>/help</code></td><td>Opens this reference and the architecture diagram, with a Back to chat bar on both pages.</td><td>Any model</td><td><code>/help</code></td></tr>
+<tr><td><code>plain words</code></td><td>Clear requests like &ldquo;make me a picture of &hellip;&rdquo; or &ldquo;animate this&rdquo; are routed to /image or /video.</td><td>Grok model only</td><td><code>make me a picture of a harbor</code></td></tr>
+<tr><td><code>archify__render</code></td><td>Native Horizon tool: the model writes an Archify spec, Horizon validates and renders it on this Desktop and returns an Open link.</td><td>Qwen or Grok, via tools</td><td><code>ask: draw a diagram of browser to server to model</code></td></tr>
+<tr><td><code>hz__list / hz__read / hz__grep</code></td><td>List, read or search files inside <code>~/horizon</code>.</td><td>Qwen or Grok, via tools</td><td><code>ask the model to read server/src/main.rs</code></td></tr>
+<tr><td><code>hz__replace / hz__write</code></td><td>Edit a file (replace prefers a unique snippet). Saves a timestamped .bak first.</td><td>Qwen or Grok, via tools</td><td><code>ask the model to patch a unique snippet</code></td></tr>
+<tr><td><code>hz__check / hz__status</code></td><td>Compile-check the Rust server (no install), or report service, /health and recent log lines.</td><td>Qwen or Grok, via tools</td><td><code>ask the model to run hz__check after a Rust edit</code></td></tr>
+</tbody>
+</table>
+<p>Slash matching is loose: case-insensitive, blanks after the slash are fine, but <code>/videos</code> and <code>/helpful</code> do not match. The hz__ tools are MCP tools, not slash commands.</p>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="compare">
+<h2>Grok vs Qwen</h2>
+<h3>What it is</h3>
+<p>The same chat page can talk to the local Qwen model on the Studio or to Grok in xAI's cloud. Pick the model in the pill. The two paths share Horizon's slash commands, hz__ file tools and local web search, but they differ in cost, privacy, search, media and how replies arrive.</p>
+
+<p>Side by side, as of this page's generated date. &ldquo;Wired&rdquo; means the server and allowlist actually offer it; the prompts sometimes say less (see Prompt system).</p>
+<table>
+<thead><tr><th></th><th>Local Qwen (Studio oMLX)</th><th>Grok (<code>xai/</code>, api.x.ai)</th></tr></thead>
+<tbody>
+<tr><th>Who / where</th><td>Qwen4-35B-A3B-oQ4e-mtp on the Mac Studio at <STUDIO_LAN_IP>:8000. Olive frame labelled <code>STUDIO // M1 MAX</code>.</td><td>Grok models listed in <code>horizon.json</code> (default grok-4.7). Olive frame labelled <code>XAI // CLOUD</code>. Traffic leaves the LAN.</td></tr>
+<tr><th>Can</th><td><ul>
+<li>Chat and reasoning on the Studio, with thinking off unless the page asks.</li>
+<li>Horizon hz__ tools (list, read, grep, write, replace, cargo check, status), sandboxed to <code>~/horizon</code>.</li>
+<li><code>localweb__search</code> and, on the allowlist, <code>localweb__scrape</code>.</li>
+<li>Playwright tools, when the page offers them.</li>
+<li><code>archify__render</code>: a native Horizon tool that renders an interactive Archify diagram on this Desktop and returns a link.</li>
+<li><code>/diagram</code>, <code>/help</code>, <code>/new</code>, message tools, Cage (if enabled).</li>
+</ul></td><td><ul>
+<li>Chat and reasoning through api.x.ai.</li>
+<li>The same hz__ tools, <code>archify__render</code>, <code>localweb__search</code>, and Playwright tools when the page offers them.</li>
+<li>xAI server-side <code>web_search</code>, <code>x_search</code> and <code>code_execution</code> (sent as <code>code_interpreter</code>) when <code>backends.xai.server_tools</code> is non-empty &mdash; as it is today.</li>
+<li>Understand images Blake attaches on the Responses path.</li>
+<li><code>/image</code>, <code>/video</code> (and plain-words routing to them), <code>/diagram</code>, <code>/help</code>, <code>/new</code>, Cage (if enabled).</li>
+<li>Citations shown as a SOURCES link row above OPTIONS.</li>
+</ul></td></tr>
+<tr><th>Can't</th><td><ul>
+<li>Delete files, run a general shell, rebuild, install or restart Horizon (hz__check is compile-check only).</li>
+<li>Read the Grok key or anything under <code>.horizon</code>.</li>
+<li>Call xAI, or run <code>/image</code> / <code>/video</code> (those are not intercepted on this path).</li>
+<li>Use xAI's built-in web search, X search or code execution.</li>
+</ul></td><td><ul>
+<li>The same: no delete, no general shell, no rebuild, no restart, no reading the key.</li>
+<li>No access to Blake's other bots.</li>
+<li>Must not invent a search or a code run that did not actually return.</li>
+</ul></td></tr>
+<tr><th>How to use</th><td>Pick the local model in the pill (the default). Type as usual. For file work, ask it to use the hz__ tools and to <code>hz__check</code> after Rust edits. For current facts, it is steered toward <code>localweb__search</code>.</td><td>Pick an <code>xai/</code> model. For news or the live web, it should use <code>web_search</code>; for X posts, <code>x_search</code>; for exact numbers, <code>code_execution</code>. For Horizon files, the same hz__ tools. Attach an image to have it describe what is in the picture. Use <code>/image</code> and <code>/video</code> for generation. Turn server-side tools off by setting <code>backends.xai.server_tools</code> to <code>[]</code> (no rebuild).</td></tr>
+<tr><th>Cost</th><td>Runs on the Studio. No xAI bill for the chat itself or for hz__ / localweb / Playwright calls.</td><td>xAI bills chat, server-side tools, image and video. The Grok prompt says search costs money per use and not to search for chit-chat or stable facts. Exact rates are not in this repository. An empty <code>server_tools</code> list turns those tools off without a rebuild.</td></tr>
+<tr><th>Privacy</th><td>Chat and tool results stay on the Desktop and the Studio (the LAN). hz__ file reads do not leave the LAN.</td><td>Chat, attached images, /image and /video prompts, and any file text Grok reads with hz__ tools are sent to api.x.ai. Horizon sets <code>store: false</code> on Responses requests. The picker shows a LAN-exit notice while an <code>xai/</code> model is selected.</td></tr>
+<tr><th>How replies arrive</th><td>Streamed from the Studio, then filtered (thinking stripped; frame_only as above). Short replies that skip the frame are still shown.</td><td>When server-side tools are on, Horizon waits for the finished Responses result (not a live token stream; the log line is <code>XRESP ok Ns</code>) and then plays it as one burst if the page asked for a stream. If Responses fails, it falls back to streaming chat completions.</td></tr>
+</tbody>
+</table>
+
+<h3>Capability matrix</h3>
+<table>
+<thead><tr><th>Feature</th><th>Qwen (local)</th><th>Grok (<code>xai/</code>)</th></tr></thead>
+<tbody>
+<tr><td>Chat / reasoning</td><td>Yes, Studio oMLX</td><td>Yes, api.x.ai</td></tr>
+<tr><td>hz__ file tools</td><td>Yes, results stay on the LAN</td><td>Yes, file text goes to api.x.ai</td></tr>
+<tr><td><code>localweb__search</code> / <code>localweb__scrape</code></td><td>Yes (search is what the prompt emphasises)</td><td>Yes, when the page lists them</td></tr>
+<tr><td>Playwright tools</td><td>Allowed; the empty-parameters bug is fixed</td><td>Same, when listed</td></tr>
+<tr><td><code>archify__render</code> (native diagram tool)</td><td>Yes, spec and render stay on the LAN</td><td>Yes; the spec Grok writes goes through api.x.ai, the render runs on this Desktop</td></tr>
+<tr><td>xAI <code>web_search</code>, <code>x_search</code>, <code>code_execution</code></td><td>No</td><td>Yes, when <code>server_tools</code> is non-empty (current default: on)</td></tr>
+<tr><td>Attached image understanding</td><td>Only if the model reports vision support (TBD for the current default)</td><td>Yes, on the Responses path (<code>input_image</code>)</td></tr>
+<tr><td><code>/image</code> and <code>/video</code></td><td>Not intercepted</td><td>Yes, plus plain-words routing</td></tr>
+<tr><td><code>/diagram</code>, <code>/help</code>, <code>/new</code></td><td>Yes</td><td>Yes</td></tr>
+<tr><td>SOURCES citation row</td><td>The Qwen prompt can ask for a Sources line from local search</td><td>Horizon builds a SOURCES link row from xAI citations</td></tr>
+<tr><td>Delete / shell / rebuild / restart / read the key</td><td>No</td><td>No</td></tr>
+</tbody>
+</table>
+
+<h3>How to use it</h3>
+<p>Use the comparison table at the top of this section for a side-by-side view, then the capability matrix for individual features. Switching models is enough; no rebuild.</p>
+<h3>Data flow</h3>
+<ol><li>The page sends the selected model id on every request.</li><li>Ids starting with <code>xai/</code> take the Grok path (api.x.ai). Every other id is proxied to Studio oMLX.</li><li>Both paths can offer Horizon MCP tools that are on the allowlist. Grok can also use xAI's own server-side tools when <code>backends.xai.server_tools</code> is non-empty.</li></ol>
+<h3>Key files and settings</h3>
+<ul><li><code>horizon.json</code>: <code>default_model</code> (currently <code>Qwen4-35B-A3B-oQ4e-mtp</code>), <code>backends.xai.models</code> and <code>server_tools</code>.</li><li><code>prompts/horizon-system.txt</code> (Qwen; frame label <code>STUDIO // M1 MAX</code>), <code>prompts/grok-system.txt</code> (Grok; frame label <code>XAI // CLOUD</code>).</li><li><code>server/src/main.rs</code>, <code>grok.rs</code>, <code>xresp.rs</code>.</li></ul>
+<h3>Limits</h3>
+<ul><li>Fixed on 2026-12-07: the Qwen SEARCH section no longer says <code>localweb__search</code> is its only tool. It now names local search and scrape, the hz__ tools and <code>archify__render</code>, and both prompts have a diagram section. Treat the table below as what is wired.</li><li>The file-map paragraphs in both prompts are slightly behind the live tree: they do not yet name <code>server/src/xresp.rs</code>, <code>tools/hz-dev-mcp.py</code> or <code>backends.xai.server_tools</code>.</li></ul>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="tools">
+<h2>Picker row and Tools pop-up</h2>
+<h3>What it is</h3>
+<p>The picker row sits just above the input box: the model pill (and reasoning level) on the left, the Grok notice and Stop button on the right. The typing line starts immediately under that row. The whole composer (picker plus input) is raised about two text lines by extra padding under the input dock. The original composer toolbar is hidden; its actions live in the Tools section at the bottom of the model popover.</p>
+
+<h3>How to use it</h3>
+<p>Open the model popover and scroll to Tools. Rows (shown when the current model supports them): Cage speech, Upload image, Attach document, Attach audio or video, Web search, Microphone, Chat list, Settings, Sampling and profiles, Temporary chat, Clear all chats. The hint in Tools reads: type <code>/new</code> in the chat for a fresh model context. Enter sends. Stop appears only while a reply is streaming.</p>
+<h3>Data flow</h3>
+<ol><li>On load the page hides the original composer toolbar (the icons stay in the DOM so Tools can still click them).</li><li>Each Tools row calls the same page action the hidden button used.</li><li>While an <code>xai/</code> model is selected the picker row shows <em>Grok &middot; leaves LAN (api.x.ai) &middot; /image /video</em>.</li></ol>
+<h3>Key files and settings</h3>
+<ul><li><code>static/css/horizon-theme.css</code> (hidden toolbar, picker row, typing-line padding, raised composer).</li><li><code>static/horizon/hz-chat-ux.js</code>, <code>cage-toggle.js</code>, <code>clear-all-button.js</code>, <code>grok-lan-notice.js</code>.</li><li><code>rendered/chat.html</code>: <code>.hz-picker-row</code>, <code>#hz-tools-panel</code>, <code>.hz-grok-lan</code>.</li></ul>
+<h3>Limits</h3>
+<ul><li>Frontend only: a page reload picks up CSS and JS changes, no server rebuild.</li><li>Help pages (this wiki and the architecture diagram) have a fixed Back to chat bar that returns to <code>/admin/chat</code> in the same tab.</li></ul>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="commands">
+<h2>Slash commands</h2>
+<h3>What it is</h3>
+<p>Typed commands the server (or the page) recognises. Matching is loose: case-insensitive, blanks allowed after the slash (<code>/ VIDEO wave</code> works), but the command word must stand alone (<code>/videos</code>, <code>/helpful</code> do not match).</p>
+
+<h3>How to use it</h3>
+<p>See the quick reference above. <code>/image</code> and <code>/video</code> work only with an <code>xai/</code> model selected; <code>/diagram</code> and <code>/help</code> work with any model; <code>/new</code> is handled by the page.</p>
+<h3>Data flow</h3>
+<ol><li><code>/help</code> and <code>/diagram</code> are intercepted before any model is chosen. <code>/help</code> makes no model call. <code>/diagram</code> uses the selected model to write the spec.</li><li><code>/image</code> and <code>/video</code> are recognised on the Grok path: Horizon calls api.x.ai, saves the result under <code>~/horizon/media</code> and replies with an inline card.</li><li><code>/image</code> prompts that read as revisions get the earlier image prompt prepended as context; <code>/image new</code> skips that. <code>/video</code> animates the most recent image in the chat by default, <code>/video new</code> is text-to-video only, and naming <code>media/grok-img-&lt;id&gt;.jpg</code> animates that file.</li><li>Plain-words routing on the Grok path sends clear requests such as &ldquo;make me a picture of &hellip;&rdquo; or &ldquo;animate this&rdquo; to <code>/image</code> or <code>/video</code> (the log shows <code>intent=image|video</code>). It is deliberately conservative.</li><li><code>/new</code> (page only, exact text, no attachments): inserts a divider. Messages above the latest divider stay visible but are not sent to the model.</li></ol>
+<h3>Key files and settings</h3>
+<ul><li><code>server/src/mediactx.rs</code>, <code>diagram.rs</code>, <code>help.rs</code>, <code>main.rs</code>, <code>static/horizon/hz-chat-ux.js</code> (<code>/new</code>).</li><li><code>horizon.json</code>: <code>image_model</code> <code>grok-imagine-image-2.0</code>, <code>video_model</code> <code>grok-imagine-video-1.5-lite</code>, <code>video_resolution</code> <code>480p</code>, <code>video_duration</code> <code>3</code>.</li></ul>
+<h3>Limits</h3>
+<ul><li>With a Qwen model selected, <code>/image</code> and <code>/video</code> are not intercepted; the text goes to Qwen as an ordinary message.</li><li>Media requests cost money on the xAI account; Grok is told not to start large batches or long videos unless asked.</li><li>Horizon's /image, /video, /diagram and /help cards are already formatted by the server; the Grok prompt tells the model not to wrap or reprint them.</li></ul>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="mcp">
+<h2>MCP passthrough</h2>
+<h3>What it is</h3>
+<p>Horizon can pass MCP tool listing and execution through to the Studio's MCP endpoint, filtered by an allowlist. It also hosts local stdio MCP servers (Playwright and hz-dev) and one native tool, <code>archify__render</code>, that runs inside the Horizon server itself.</p>
+
+<h3>How to use it</h3>
+<p>Enabled by <code>mcp_passthrough</code> in <code>horizon.json</code> (currently <code>true</code>). The page lists tools with <code>GET /v1/mcp/tools</code> and runs them with <code>POST /v1/mcp/execute</code>.</p>
+<h3>Data flow</h3>
+<ol><li>Tool listing: Horizon fetches the Studio's list, keeps only tools that pass both the hard allowlist in <code>mcp.rs</code> and the narrower <code>mcp_allowed_tools</code> list, then adds allowed local tools.</li><li>Execution: a name starting with a local server prefix (<code>hz__</code>, <code>playwright__</code>) runs that local server only if it is named in <code>mcp_allowed_tools</code>; otherwise the request must pass the allowlist and is forwarded to the Studio. Anything else gets 403.</li><li>Effective Studio tools today: <code>localweb__search</code> and <code>localweb__scrape</code>. Local tools allowed today: the seven <code>hz__*</code> tools, plus <code>playwright__scrape_url</code>, <code>playwright__screenshot_url</code> and <code>playwright__get_page_metadata</code>.</li><li>Local tool listings are cached in memory after the first complete listing and held until the process restarts.</li></ol>
+<h3>Key files and settings</h3>
+<ul><li><code>server/src/mcp.rs</code> (hard allowlist still includes, among others, <code>localweb__search</code>, <code>localweb__scrape</code>, <code>localweb__crawl</code>, <code>localweb__map</code>, and read-only RAG names; the narrower list in <code>horizon.json</code> is what is actually offered).</li><li><code>horizon.json</code>: <code>mcp_passthrough</code>, <code>mcp_allowed_tools</code>, <code>mcp_local_servers</code> (<code>hz</code> and <code>playwright</code>).</li></ul>
+<h3>Limits</h3>
+<ul><li>RAG write tools such as <code>rag__index_text</code> and <code>rag__index_docs</code> are always blocked.</li><li>Grok can be offered the same Horizon MCP tools as Qwen; they are no longer Qwen-only.</li><li><b>Fixed:</b> Playwright tools used to reach the page with empty parameter forms, because the chat page reads a <code>parameters</code> field that Playwright's listing did not set. Horizon now copies <code>inputSchema</code> into <code>parameters</code> for every listed tool. Shipped 4:38 AM on 2026-12-07; a live page-scrape test passed at 10:32 AM.</li><li><b>TBD:</b> the search backend behind <code>localweb</code> (described as SearXNG on the Studio) is not visible from this repository.</li></ul>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>

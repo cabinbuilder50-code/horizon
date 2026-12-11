@@ -1,0 +1,21 @@
+{
+  "agent_frontmatter": {
+    "backend": "local",
+    "description": "Qwen on the Studio, Horizon house rules",
+    "emoji": "🌅",
+    "model": "Qwen4-35B-A3B-oQ4e-mtp",
+    "name": "Horizon",
+    "skills": "[horizon-console, rag-lookup, web-research, safe-file-edit, diagram-builder, page-check, horizon-help-wiki, leia-router-map, wiki-update, repo-status, media-gen, bot-manager, health-check, cage-voice]",
+    "slug": "horizon"
+  },
+  "backend": "local",
+  "bot": "horizon",
+  "bot_params": null,
+  "dry_run": false,
+  "model": "Qwen4-35B-A3B-oQ4e-mtp",
+  "rows_added": 1,
+  "run_id": "sw-1210-151900-horizon",
+  "run_model": "Qwen4-35B-A3B-oQ4e-mtp",
+  "thinking_budget": null,
+  "timestamp": "2026-12-10T15:25:42-08:00"
+}

@@ -1,0 +1,21 @@
+{
+  "agent_frontmatter": {
+    "backend": "local",
+    "description": "LAN-only, read-only answers from Blake's Hermes agent-memory Chroma store (local Qwen3-Embedding-0.6B, no cloud)",
+    "emoji": "🗄️",
+    "model": "Qwen4-35B-A3B-oQ4e-mtp",
+    "name": "Archivist",
+    "skills": "[horizon-console, lan-rag]",
+    "slug": "archivist"
+  },
+  "backend": "local",
+  "bot": "archivist",
+  "bot_params": null,
+  "dry_run": false,
+  "model": "Qwen4-35B-A3B-oQ4e-mtp",
+  "rows_added": 1,
+  "run_id": "sw-1210-151900-archivist",
+  "run_model": "Qwen4-35B-A3B-oQ4e-mtp",
+  "thinking_budget": null,
+  "timestamp": "2026-12-10T15:22:16-08:00"
+}

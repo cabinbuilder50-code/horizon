@@ -1,0 +1,77 @@
+{
+  "diagram_type": "sequence",
+  "messages": [
+    {
+      "from": "user",
+      "id": "m1",
+      "label": "Open chat page",
+      "to": "page",
+      "variant": "default",
+      "y": 170
+    },
+    {
+      "from": "page",
+      "id": "m2",
+      "label": "POST /v1/chat/completions",
+      "to": "horizon",
+      "variant": "emphasis",
+      "y": 206
+    },
+    {
+      "from": "horizon",
+      "id": "m3",
+      "label": "Forward request",
+      "to": "omlx",
+      "variant": "default",
+      "y": 242
+    },
+    {
+      "from": "omlx",
+      "id": "m4",
+      "label": "Stream tokens",
+      "to": "horizon",
+      "variant": "dashed",
+      "y": 278
+    },
+    {
+      "from": "horizon",
+      "id": "m5",
+      "label": "Filter & relay tokens",
+      "to": "page",
+      "variant": "dashed",
+      "y": 314
+    }
+  ],
+  "meta": {
+    "column_fit": "spread",
+    "quality_profile": "standard",
+    "title": "Chat completions flow through Horizon to oMLX",
+    "viewBox": [
+      900,
+      480
+    ]
+  },
+  "participants": [
+    {
+      "id": "user",
+      "label": "User",
+      "type": "external"
+    },
+    {
+      "id": "page",
+      "label": "Chat page",
+      "type": "frontend"
+    },
+    {
+      "id": "horizon",
+      "label": "Horizon",
+      "type": "backend"
+    },
+    {
+      "id": "omlx",
+      "label": "oMLX",
+      "type": "backend"
+    }
+  ],
+  "schema_version": 1
+}

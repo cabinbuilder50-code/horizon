@@ -1,0 +1,837 @@
+/* Horizon theme: Omarchy "miasma" (dark). Loaded last. Scoped to page chrome via variables;
+   message-body inline styles (the FRAME) are never overridden. */
+html:root, html[data-theme], html[data-theme="dark"], html[data-theme="light"] {
+  --hz-bg: #222222; --hz-bg-dark: #191919; --hz-bg-light: #2c2c2c;
+  --hz-fg: #c2c2b0; --hz-fg2: #8a8a7e; --hz-muted: #666666;
+  --hz-sel: #383838; --hz-accent: #78824b; --hz-border: #595959;
+  --hz-ui: 'Liberation Sans', Arial, sans-serif, 'Noto Color Emoji';
+  --hz-mono: 'JetBrainsMono Nerd Font', 'JetBrains Mono', monospace, 'Noto Color Emoji';
+
+  --bg-primary: var(--hz-bg) !important;
+  --bg-secondary: var(--hz-bg-dark) !important;
+  --bg-tertiary: var(--hz-bg-light) !important;
+  --text-primary: var(--hz-fg) !important;
+  --text-secondary: var(--hz-fg2) !important;
+  --text-tertiary: var(--hz-fg2) !important;
+  --text-muted: var(--hz-muted) !important;
+  --border-faint: var(--hz-border) !important;
+  --border-normal: var(--hz-border) !important;
+  --code-bg: var(--hz-bg-dark) !important;
+  --link-color: var(--hz-accent) !important;
+  --btn-primary: var(--hz-accent) !important;
+  --btn-primary-hover: #8a9558 !important;
+  --btn-primary-text: #191919 !important;
+  --timeline-accent: var(--hz-accent) !important;
+  --focus-ring-color: var(--hz-accent) !important;
+  --switch-on: var(--hz-accent) !important;
+  --info: var(--hz-accent) !important;
+  --success: #5f875f !important; --danger: #685742 !important; --warning: #c9a554 !important;
+  color-scheme: dark;
+}
+html, body { background: var(--hz-bg); color: var(--hz-fg); font-family: var(--hz-ui); }
+::selection { background: var(--hz-sel); color: var(--hz-fg); }
+/* square corners, 2px borders (Hyprland: rounding 0, border_size 2) */
+button, input, textarea, select, [class*="rounded"] { border-radius: 0 !important; }
+input:focus, textarea:focus, select:focus, button:focus-visible { outline: 2px solid var(--hz-accent) !important; outline-offset: 0; border-color: var(--hz-accent) !important; }
+input, textarea, select { background-color: var(--hz-bg-light); color: var(--hz-fg); border: 2px solid var(--hz-border); }
+/* code font, only for code elements */
+code, kbd, samp, pre:not([style]), .hljs { font-family: var(--hz-mono); }
+/* sidebar / composer darker */
+aside, nav { background-color: var(--hz-bg-dark); }
+a { color: var(--hz-accent); }
+
+/* Scale channels still painted by #omlx-custom-theme (baked #000 / cool gray). */
+html:root,
+html[data-theme],
+html[data-theme="dark"],
+html[data-theme="light"] {
+  --surface-scale-white: 34 34 34 !important; /* #222222 */
+  --surface-scale-50: 25 25 25 !important;    /* #191919 */
+  --surface-scale-100: 44 44 44 !important;   /* #2c2c2c */
+  --surface-scale-200: 44 44 44 !important;
+  --text-scale-300: 194 194 176 !important;   /* #c2c2b0 */
+  --text-scale-400: 138 138 126 !important;   /* #8a8a7e */
+  --text-scale-500: 138 138 126 !important;
+  --text-scale-600: 138 138 126 !important;
+  --text-scale-700: 194 194 176 !important;
+  --text-scale-800: 194 194 176 !important;
+  --text-scale-900: 194 194 176 !important;
+}
+
+/* Beat body.font-sans (Inter) and keep the page fill on the token. */
+html,
+body,
+body.font-sans {
+  font-family: var(--hz-ui) !important;
+  background: var(--hz-bg) !important;
+  color: var(--hz-fg) !important;
+}
+::selection,
+body.selection\:bg-neutral-900::selection,
+[data-theme="dark"] ::selection {
+  background: var(--hz-sel) !important;
+  color: var(--hz-fg) !important;
+}
+
+/* Sidebar / drawer are divs, not aside/nav. */
+.sidebar-width,
+.sidebar-width.bg-surface,
+.right-sidebar-width,
+.right-sidebar-width.bg-surface {
+  background-color: var(--hz-bg-dark) !important;
+  border-color: var(--hz-border) !important;
+  border-width: 0 2px 0 0 !important;
+}
+.right-sidebar-width,
+.right-sidebar-width.bg-surface {
+  border-width: 0 0 0 2px !important;
+}
+
+/* Input dock + composer shell (class name has no "rounded", so the global square rule misses it). */
+.p-4.bg-surface.flex-shrink-0 {
+  background-color: var(--hz-bg) !important;
+}
+/* Raise the composer (picker row + input) ~two text lines by leaving
+   space under the input container. Do not change textarea padding;
+   the caret stays vertically centered (12px / 12px). */
+.p-4.bg-surface.flex-shrink-0.relative {
+  padding-bottom: calc(1rem + 2.5rem) !important;
+}
+.input-container {
+  background: var(--hz-bg-light) !important;
+  border: 2px solid var(--hz-border) !important;
+  border-radius: 0 !important;
+}
+.input-container:focus-within {
+  border-color: var(--hz-accent) !important;
+  border-style: solid !important;
+}
+/* Cancel horizon-theme's generic textarea border, which double-boxes the composer. */
+.input-container textarea,
+.input-container input:not([type="file"]) {
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+button.bg-accent,
+button.hover\:bg-accent-hover:hover {
+  background-color: var(--hz-accent) !important;
+  color: var(--btn-primary-text) !important;
+  border: 2px solid var(--hz-accent) !important;
+  border-radius: 0 !important;
+}
+button.hover\:bg-accent-hover:hover {
+  background-color: #8a9558 !important;
+  border-color: #8a9558 !important;
+}
+.composer-icon-btn,
+.composer-pill,
+.composer-popover,
+.bg-surface.rounded-2xl,
+.bg-surface.rounded-xl {
+  border-radius: 0 !important;
+}
+.composer-popover,
+.bg-surface.rounded-2xl {
+  background-color: var(--hz-bg-light) !important;
+  border: 2px solid var(--hz-border) !important;
+}
+
+/* Scrollbars: messages, chat list, drawer, and fallback. */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: var(--hz-bg-dark);
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--hz-border);
+  border-radius: 0;
+  border: 2px solid var(--hz-bg-dark);
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--hz-accent);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--hz-border) var(--hz-bg-dark);
+}
+
+/* Bubbles outside the frame only. Do not target .message-body or [style]. */
+.assistant-message {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  max-width: none;
+}
+.user-message-bubble {
+  background: var(--hz-bg-light) !important;
+  color: var(--hz-fg) !important;
+  border: 2px solid var(--hz-border) !important;
+  border-radius: 0 !important;
+}
+
+/* Page wash: olive radial + grain JPEG at ~42% + charcoal, matching the answer frame's hz-tex layer. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #222222;
+  background-image:
+    radial-gradient(ellipse at 80% 22%, rgb(120 130 75 / 0.42) 0%, transparent 58%),
+    linear-gradient(rgb(34 34 34 / 0.58), rgb(25 25 25 / 0.58)),
+    url('../img/horizon-grain.jpg'),
+    linear-gradient(160deg, #222222 0%, #191919 100%);
+  background-size: cover, cover, cover, cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.chat-shell,
+.flex-1.flex.flex-col.bg-surface,
+.p-4.bg-surface.flex-shrink-0 {
+  background-color: transparent !important;
+  position: relative;
+  z-index: 1;
+}
+/* Keep the list/drawer charcoal, not the wash. */
+.sidebar-width,
+.sidebar-width.bg-surface,
+.right-sidebar-width,
+.right-sidebar-width.bg-surface {
+  background-color: rgb(25 25 25 / 0.80) !important;
+}
+
+/* Horizon answer frame classes used by prompts/horizon-system.txt (2026-12-06). */
+.hz-detail {
+  font-style: italic;
+  color: #c2c2b0;
+  font-family: Andika, 'Lexie Readable', 'Comic Neue', sans-serif;
+  font-size: 12.38px;
+}
+.hz-tex {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  background-image: url('../img/horizon-grain.jpg'), radial-gradient(ellipse at 80% 22%, #78824b 0%, transparent 58%), linear-gradient(160deg, #222222 0%, #191919 100%);
+  background-size: cover, cover, cover;
+  background-repeat: no-repeat, no-repeat, no-repeat;
+  background-position: center, center, center;
+  opacity: 0.42;
+}
+
+
+
+/* Unify all composer toolbar icon buttons (native five + Cage + clear-all).
+   Shared size, square 2px border, Lucide stroke icons, Miasma hover/focus. */
+.composer-toolbar .composer-icon-btn {
+  box-sizing: border-box;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  margin: 0;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #222222;
+  color: #c2c2b0;
+  border: 2px solid #595959;
+  border-radius: 0 !important;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.composer-toolbar .composer-icon-btn:hover:not(:disabled),
+.composer-toolbar .composer-icon-btn.is-open,
+.composer-toolbar .composer-icon-btn.is-on {
+  background-color: #2c2c2c;
+  color: #78824b;
+  border-color: #78824b;
+}
+.composer-toolbar .composer-icon-btn.is-off {
+  color: #8a8a7e;
+  border-color: #595959;
+  background: #222222;
+}
+.composer-toolbar .composer-icon-btn:focus-visible {
+  outline: 2px solid #78824b !important;
+  outline-offset: 0;
+  border-color: #78824b !important;
+}
+.composer-toolbar .composer-icon-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.composer-toolbar .composer-icon-btn > svg,
+.composer-toolbar .composer-icon-btn i,
+.composer-toolbar .composer-icon-btn i svg {
+  width: 1.25rem !important;
+  height: 1.25rem !important;
+  stroke-width: 2;
+}
+
+/* Horizon status light: dot on the model-picker pill + stats panel in its popover. */
+.hz-status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 0;
+  background: #595959;
+  border: 1px solid #222222;
+  vertical-align: middle;
+}
+.hz-status-dot[data-state="up"] { background: #78824b; }
+.hz-status-dot[data-state="slow"] { background: #bb7744; }
+.hz-status-dot[data-state="down"] { background: #a85a4a; }
+.hz-status-panel {
+  padding: 8px 10px 10px;
+  margin-bottom: 6px;
+  border-bottom: 2px solid #595959;
+  color: #c2c2b0;
+  font-size: 12.38px;
+}
+.hz-sp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.hz-sp-title { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #8a8a7e; }
+.hz-sp-refresh {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+  background: #222222; color: #c2c2b0; border: 2px solid #595959; border-radius: 0; cursor: pointer; font-size: 12.38px;
+}
+.hz-sp-refresh:hover:not(:disabled) { color: #78824b; border-color: #78824b; }
+.hz-sp-refresh:disabled { opacity: 0.5; cursor: not-allowed; }
+.hz-sp-grid { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; }
+.hz-sp-grid dt { color: #8a8a7e; }
+.hz-sp-grid dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.hz-num { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+.hz-sp-dim { color: #8a8a7e; font-size: 11.25px; }
+.hz-sp-err { color: #bb7744; }
+
+
+/* Horizon /new context divider (Miasma). */
+.hz-new-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 1.25rem 0;
+  padding: 0 2px;
+  user-select: none;
+}
+.hz-new-divider-rule {
+  flex: 1 1 auto;
+  height: 0;
+  border-top: 2px solid #595959;
+  min-width: 1rem;
+}
+.hz-new-divider-label {
+  flex: 0 0 auto;
+  font-family: 'JetBrains Mono', 'JetBrainsMono Nerd Font', ui-monospace, monospace;
+  font-size: 12.38px;
+  letter-spacing: 0.04em;
+  color: #c2c2b0;
+  text-transform: lowercase;
+}
+
+/* Restyle the inherited oMLX code-block copy button. Always visible, icon only. */
+.code-block-wrapper .code-btn-row {
+  opacity: 1;
+  top: 0.4em;
+  right: 0.4em;
+  gap: 0.35em;
+}
+.code-block-wrapper .code-copy-btn,
+.code-copy-btn.hz-code-copy {
+  box-sizing: border-box;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #222222;
+  color: #c2c2b0;
+  border: 2px solid #595959;
+  border-radius: 0 !important;
+  cursor: pointer;
+  font-size: 0;
+  line-height: 0;
+  gap: 0;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.code-block-wrapper .code-copy-btn:hover,
+.code-copy-btn.hz-code-copy:hover,
+.code-copy-btn.hz-code-copy.is-copied {
+  background: #2c2c2c;
+  color: #78824b;
+  border-color: #78824b;
+}
+.code-block-wrapper .code-copy-btn svg,
+.code-copy-btn.hz-code-copy svg {
+  width: 1rem;
+  height: 1rem;
+  stroke: currentColor;
+}
+
+/* Hide the original composer toolbar entirely (icons stay in the DOM for
+   rollback and so Tools can click #hz-cage-toggle / file inputs). The
+   visible chrome is the picker row above the input, plus Stop only while
+   streaming. */
+.composer-toolbar,
+#hz-clear-all-chats {
+  display: none !important;
+}
+
+/* Picker row sits above the textarea: model pill left, Grok notice right. */
+.input-container {
+  overflow: visible !important;
+}
+.hz-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 8px 0;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 30;
+}
+.hz-picker-row-spacer {
+  flex: 1 1 auto;
+  min-width: 8px;
+}
+.hz-picker-row .composer-menu {
+  position: relative;
+}
+.hz-picker-row .composer-popover {
+  /* JS (clampHzPickerPopover) sets fixed coords so the menu stays in the viewport. */
+  position: fixed;
+  bottom: auto;
+  top: auto;
+  left: auto;
+  right: auto;
+  z-index: 60;
+  box-sizing: border-box;
+  width: min(28rem, calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.hz-picker-row .hz-grok-lan {
+  flex-shrink: 0;
+  position: relative;
+  z-index: 31;
+}
+.hz-stop-btn {
+  box-sizing: border-box;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #222222;
+  color: #c2c2b0;
+  border: 2px solid #595959;
+  border-radius: 0 !important;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.hz-stop-btn:hover {
+  color: #78824b;
+  border-color: #78824b;
+  background: #2c2c2c;
+}
+
+/* No hint text in the composer input. */
+.input-container textarea::placeholder,
+.input-container textarea::-webkit-input-placeholder {
+  color: transparent !important;
+  opacity: 0 !important;
+}
+
+/* Single-line caret is vertically centered in the composer input
+   (equal padding above and below one text-sm line). Auto-resize
+   grows from this min-height. */
+.input-container > textarea {
+  box-sizing: border-box;
+  padding-top: 0.125rem; /* typing line sits right under the picker row */
+  padding-bottom: 0.75rem;
+  line-height: 1.25rem;
+  min-height: 2.125rem; /* 1.25rem line + 0.125rem + 0.75rem */
+  font-size: 0.875rem;
+}
+
+/* Model-picker Tools section (below status + models). */
+.hz-tools-panel {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 2px solid #595959;
+  color: #c2c2b0;
+  font-size: 12.38px;
+}
+.hz-tools-head {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #8a8a7e;
+  margin: 0 4px 6px;
+}
+.hz-tools-hint {
+  margin: 0 4px 8px;
+  color: #8a8a7e;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11.25px;
+  line-height: 1.4;
+}
+.hz-tools-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: transparent;
+  color: #c2c2b0;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  font-family: var(--hz-ui, inherit);
+  font-size: 13.5px;
+  text-align: left;
+}
+.hz-tools-row:hover:not(:disabled),
+.hz-tools-row.is-on {
+  background: #2c2c2c;
+  color: #78824b;
+}
+.hz-tools-row:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.hz-tools-row svg {
+  flex-shrink: 0;
+  stroke: currentColor;
+}
+
+/* Right-click message menu. */
+#hz-msg-menu.hz-msg-menu {
+  position: fixed;
+  z-index: 80;
+  min-width: 12rem;
+  padding: 4px;
+  background: #222222;
+  color: #c2c2b0;
+  border: 2px solid #595959;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 #191919;
+  font-family: var(--hz-ui, inherit);
+  font-size: 13.5px;
+}
+#hz-msg-menu.hz-msg-menu[hidden] { display: none !important; }
+.hz-msg-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: transparent;
+  color: #c2c2b0;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+.hz-msg-menu-item:hover,
+.hz-msg-menu-item:focus-visible {
+  background: #2c2c2c;
+  color: #78824b;
+  outline: none;
+}
+.hz-msg-menu-item svg { flex-shrink: 0; stroke: currentColor; }
+
+/* HZ-PROMPT-LABEL BEGIN */
+/* Prompt switcher + Archify workflow rows in the olive Tools strip, and their Miasma dropdown (square 2px olive border). */
+.hz-pick-row .hz-pick-glyph {
+  display: inline-block;
+  width: 14px;
+  text-align: center;
+  color: #78824b;
+  font-weight: 700;
+}
+.hz-pick-row .hz-pick-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hz-pick-row.is-grok-only {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.hz-prompt-menu {
+  position: fixed;
+  z-index: 10050;
+  min-width: 260px;
+  max-width: min(92vw, 460px);
+  max-height: 50vh;
+  overflow-y: auto;
+  background: #191919;
+  border: 2px solid #78824b;
+  border-radius: 0;
+  box-shadow: none;
+  color: #c2c2b0;
+  font: 11px/1.5 'Andika', 'Comic Neue', sans-serif;
+  padding: 0;
+}
+.hz-pm-head {
+  padding: 6px 10px;
+  color: #78824b;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  border-bottom: 1px solid #595959;
+}
+.hz-pm-item {
+  display: block;
+  width: 100%;
+  padding: 5px 10px;
+  background: transparent;
+  color: #c2c2b0;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  text-align: left;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.hz-pm-item:hover,
+.hz-pm-item:focus-visible {
+  background: #2c2c2c;
+  color: #78824b;
+  outline: none;
+}
+.hz-pm-item.is-current { color: #78824b; font-weight: 700; }
+.hz-pm-note {
+  padding: 5px 10px;
+  color: #8a8a7e;
+  border-top: 1px solid #595959;
+  font-size: 11.25px;
+}
+.hz-ptoast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 10051;
+  background: #191919;
+  color: #c2c2b0;
+  border: 2px solid #78824b;
+  border-radius: 0;
+  padding: 6px 12px;
+  font: 11px/1.4 'Andika', 'Comic Neue', sans-serif;
+}
+/* HZ-PROMPT-LABEL END */
+
+/* HZ-INPUT-TOP BEGIN */
+/* Composer (Input Area: textarea, send, attachments, model pill, olive Tools strip) sits ABOVE the conversation. */
+.hz-composer-top {
+  order: -1;
+  border-bottom: none;
+}
+/* 'Jump to latest' used to float above the bar; now it floats just below it. */
+.hz-composer-top > .absolute.flex.justify-center {
+  top: calc(100% + 0.5rem) !important;
+}
+/* HZ-INPUT-TOP END */
+
+/* HZ-CTX-METER BEGIN */
+/* Context meter on the model pill: olive = fine, muted yellow = getting full, muted red = degradation risk. */
+.composer-pill[data-hz-ctx] { transition: border-color 0.25s ease, box-shadow 0.25s ease; }
+.composer-pill[data-hz-ctx="green"]  { border-color: #78824b !important; box-shadow: inset 3px 0 0 #78824b; }
+.composer-pill[data-hz-ctx="yellow"] { border-color: #b39b3d !important; box-shadow: inset 3px 0 0 #b39b3d; }
+.composer-pill[data-hz-ctx="red"]    { border-color: #a8503f !important; box-shadow: inset 3px 0 0 #a8503f; }
+.composer-pill[data-hz-ctx="green"] svg  { color: #78824b !important; }
+.composer-pill[data-hz-ctx="yellow"] svg { color: #b39b3d !important; }
+.composer-pill[data-hz-ctx="red"] svg    { color: #a8503f !important; }
+/* HZ-CTX-METER END */
+
+/* HZ-NODIVIDER BEGIN */
+/* No horizontal divider line under the top input bar (Blake, 12:09). */
+.hz-composer-top {
+  border-bottom: none !important;
+  border-top: none !important;
+  box-shadow: none !important;
+}
+.hz-composer-top + *,
+#messagesContainer {
+  border-top: none !important;
+  box-shadow: none !important;
+}
+/* HZ-NODIVIDER END */
+
+/* HZ-TOOLS-RICH BEGIN */
+/* Omarchy theme: theme | bg #222222 (FALLBACK Miasma (no theme source had it)) | fg #c2c2b0 (FALLBACK Miasma (no theme source had it)) | accent #78824b (FALLBACK Miasma (no theme source had it)) | font JetBrainsMono Nerd Font (omarchy-font-current) */
+#hz-tools-panel {
+  --hz-omarchy-bg: #222222;
+  --hz-omarchy-fg: #c2c2b0;
+  --hz-omarchy-accent: #78824b;
+  --hz-omarchy-border: rgba(120, 130, 75, 0.35);
+  --hz-omarchy-font: 'JetBrainsMono Nerd Font', sans-serif;
+}
+#hz-tools-panel .hz-pick-row {
+  padding: 8px 12px;
+  margin: 1px 0;
+  gap: 8px;
+  border-radius: 0;
+  border-left: 2px solid transparent;
+  background: transparent;
+  color: var(--hz-omarchy-fg);
+  font-family: var(--hz-omarchy-font);
+}
+#hz-tools-panel .hz-pick-row .hz-pick-glyph {
+  flex: 0 0 1.6em;
+  width: 1.6em;
+  text-align: center;
+  font-size: 15.75px;
+  line-height: 1;
+  color: inherit;
+}
+#hz-tools-panel .hz-pick-row .hz-pick-label { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#hz-tools-panel .hz-pick-row .hz-pick-value {
+  margin-left: auto;
+  padding-left: 12px;
+  color: var(--hz-omarchy-fg);
+  opacity: 0.6;
+  font-size: 12.38px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 45%;
+}
+#hz-tools-panel .hz-pick-row.hz-rich-cmd .hz-pick-label { font-family: 'JetBrainsMono Nerd Font', sans-serif; }
+#hz-tools-panel .hz-pick-row:hover:not(.is-grok-only),
+#hz-tools-panel .hz-pick-row.is-on {
+  background: rgba(120, 130, 75, 0.18);
+  box-shadow: inset 2px 0 0 var(--hz-omarchy-accent);
+  border-left-color: var(--hz-omarchy-accent);
+  color: var(--hz-omarchy-fg);
+}
+#hz-tools-panel .hz-pick-row:focus-visible {
+  outline: 2px solid var(--hz-omarchy-accent);
+  outline-offset: -2px;
+}
+#hz-tools-panel .hz-pick-row.is-grok-only { opacity: 0.45; cursor: not-allowed; }
+#hz-tools-panel .hz-pick-row.is-grok-only:hover { background: transparent; box-shadow: none; border-left-color: transparent; }
+#hz-tools-panel .hz-rich-group {
+  padding: 8px 12px 2px;
+  font-size: 10.12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hz-omarchy-fg);
+  opacity: 0.55;
+  font-family: var(--hz-omarchy-font);
+}
+#hz-tools-panel .hz-rich-divider {
+  height: 0;
+  margin: 6px 12px 0;
+  border-top: 1px solid var(--hz-omarchy-border);
+}
+/* HZ-TOOLS-RICH END */
+
+/* HZ-MENUZ BEGIN */
+/* Olive options menu (model/Tools popover) opens downward from the top-docked composer.
+   The composer flex item (.hz-composer-top, order:-1) gets z-index:1 from the page-wash rule on
+   .p-4.bg-surface.flex-shrink-0, the same level as the answer frame's inner layers (z-index:1).
+   order:-1 puts the composer first in paint order, so the conversation paints over the popover.
+   Lift the composer stacking context above the conversation. Look unchanged. */
+.p-4.bg-surface.flex-shrink-0.hz-composer-top {
+  position: relative;
+  z-index: 100;
+}
+/* HZ-MENUZ END */
+
+/* hd72 bot names */
+.hz-bot[data-bot="horizon"],.hz-bot[data-bot="zenith"]{cursor:pointer}
+.hz-bot[data-bot="horizon"]:hover,.hz-bot[data-bot="zenith"]:hover{text-decoration:underline}
+.hz-bot-in{margin-left:.5em;padding:0 .5em;border:1px solid #78824b;border-radius:999px;color:#78824b;font-size:.85em;white-space:nowrap}
+/* hd72 ipad */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+/* hd72 admin link */
+.hz-admin{margin-left:.6em;font-size:.8em;color:#c2c2b0 !important;border:1px solid #78824b;border-radius:4px;padding:0 .4em;text-decoration:none;cursor:pointer}
+.hz-admin:hover{background:#78824b;color:#222222 !important}
+#hz-admin-ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;background:#222222;display:none;flex-direction:column}
+#hz-admin-ov.on{display:flex}
+#hz-admin-ov .bar{padding:.5em .75em;background:#222222;border-bottom:1px solid #78824b}
+#hz-admin-ov button{background:#78824b;color:#222222;border:0;border-radius:6px;padding:.5em 1em;font-weight:600;cursor:pointer}
+#hz-admin-ov iframe{flex:1;border:0;width:100%;background:#fff}
+/* hd72 root font */
+/* HD-79 root font 18px (promote): px font sizes rescaled, root 112.5% */
+html{font-size:112.5% !important}
+
+/* HD-79 Bot row and Bot menu (Miasma: square 2px olive on charcoal). Font values above untouched. */
+.hz-picker-row [data-hz-pick="bot"],[data-hz-pick="bot"]{border:2px solid #78824b !important;border-radius:0 !important}
+.hz-prompt-menu[data-hz-menu="bot"]{border:2px solid #78824b !important;border-radius:0 !important;background:#222222 !important}
+.hz-prompt-menu[data-hz-menu="bot"] .hz-pm-item{border-radius:0 !important}
+.hz-prompt-menu[data-hz-menu="bot"] .hz-pm-item.is-current{border-left:2px solid #78824b !important;color:#c9cf9f}
+.hz-prompt-menu[data-hz-menu="bot"] .hz-pm-advanced{border-top:2px solid #78824b !important;opacity:.85}
+
+/* HD-79b input-bar bot pill -> read-only prompt viewer (Miasma: charcoal, bone text, olive square 2px). Font values above untouched. */
+#hz-botname-in{cursor:pointer}
+#hz-agent-view{position:fixed;inset:0;z-index:2147483002;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px}
+#hz-agent-view.on{display:flex}
+#hz-agent-view .hz-av-panel{background:#222222;color:#c2c2b0;border:2px solid #78824b;border-radius:0;width:min(960px,100%);max-height:92vh;display:flex;flex-direction:column}
+#hz-agent-view .hz-av-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:.5em .75em;border-bottom:2px solid #78824b}
+#hz-agent-view .hz-av-title{font-weight:700;color:#c9cf9f;font-size:1.1em}
+#hz-agent-view button{background:#222222;color:#c2c2b0;border:2px solid #78824b;border-radius:0;padding:.25em .8em;cursor:pointer;font:inherit}
+#hz-agent-view button:hover{background:#78824b;color:#222222}
+#hz-agent-view .hz-av-meta{display:flex;flex-wrap:wrap;gap:.25em 1.25em;padding:.5em .75em;border-bottom:1px solid #78824b;font-size:.85em}
+#hz-agent-view .hz-av-meta b{color:#78824b;font-weight:600}
+#hz-agent-view .hz-av-ro{border:1px solid #78824b;padding:0 .4em;color:#78824b}
+#hz-agent-view pre.hz-av-body{font-family:'JetBrains Mono','JetBrainsMono Nerd Font',ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;overflow:auto;flex:1 1 auto;margin:0;padding:.75em;color:#c2c2b0;font-size:.85em;line-height:1.45}
+#hz-agent-view .hz-av-others{display:flex;flex-wrap:wrap;align-items:center;gap:.5em;padding:.5em .75em;border-top:2px solid #78824b}
+#hz-agent-view .hz-av-others-label{color:#78824b;font-size:.85em}
+
+/* HD-80 chat-list bots (Miasma: charcoal, bone text, olive square 2px). Font values above untouched. */
+.hz-botlist .hz-bl-head{font-size:.75em;letter-spacing:.08em;text-transform:uppercase;color:#78824b;margin:.25em 0 .35em}
+.hz-botlist .hz-bl-row{display:block;border:2px solid #78824b;border-radius:0;background:#222222;color:#c2c2b0;padding:.4em .6em;margin:0 0 .4em;cursor:pointer;min-height:44px}
+.hz-botlist .hz-bl-row:hover,.hz-botlist .hz-bl-row:focus-visible{background:#2c2c2c;outline:none}
+.hz-botlist .hz-bl-row.is-current{background:#383838;border-color:#c9cf9f}
+.hz-botlist .hz-bl-top{display:flex;align-items:center;gap:.5em}
+.hz-botlist .hz-bl-emo{flex:0 0 auto}
+.hz-botlist .hz-bl-name{flex:1 1 auto;min-width:0;font-weight:700;color:#c9cf9f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hz-botlist .hz-bl-new{flex:0 0 auto;min-width:32px;min-height:32px;background:#222222;color:#c2c2b0;border:2px solid #78824b;border-radius:0;cursor:pointer;font:inherit;line-height:1}
+.hz-botlist .hz-bl-new:hover{background:#78824b;color:#222222}
+.hz-botlist .hz-bl-stats{font-size:.8em;color:#8a8a7e;margin-top:.15em;overflow-wrap:anywhere}
+
+/* HD-81 message text 1rem */
+.message-body, .user-message-bubble { font-size: 1rem !important; }
+
+/* HD-99 BENCH-CHIP BEGIN: "benchmark all" command chip beside the bot pill (Benchmark bot only) */
+.hz-bench-chip{display:inline-flex;align-items:center;gap:0;margin-left:.5em;border:2px solid #78824b;border-radius:2px;background:#222222;white-space:nowrap;vertical-align:middle;font-size:.8em;line-height:1.5}
+.hz-bench-chip .hz-bench-cmd{font-family:"JetBrains Mono",ui-monospace,monospace;color:#c2c2b0;background:transparent;padding:0 .5em;cursor:pointer;user-select:all}
+.hz-bench-chip .hz-bench-cmd:hover{color:#222222;background:#78824b}
+.hz-bench-chip .hz-bench-copy{font-family:"JetBrains Mono",ui-monospace,monospace;color:#222222;background:#78824b;border:0;border-left:2px solid #78824b;border-radius:0;padding:0 .5em;cursor:pointer;font-size:1em;line-height:1.5}
+.hz-bench-chip .hz-bench-copy:hover{background:#c2c2b0}
+/* HD-99 BENCH-CHIP END */
+
+
+/* HD-100 BENCH-CHIP DUAL BEGIN: slug field + "benchmark" button beside the "benchmark all" chip */
+.hz-bench-chip .hz-bench-one{display:inline-flex;align-items:center;border-left:2px solid #78824b}
+.hz-bench-chip .hz-bench-slug{font-family:"JetBrains Mono",ui-monospace,monospace;color:#c2c2b0;background:#222222;border:0;border-radius:0;padding:0 .4em;width:7.5em;font-size:1em;line-height:1.5;outline:none}
+.hz-bench-chip .hz-bench-slug::placeholder{color:#78824b}
+.hz-bench-chip .hz-bench-slug:focus{box-shadow:inset 0 0 0 1px #c2c2b0}
+.hz-bench-chip .hz-bench-go{font-family:"JetBrains Mono",ui-monospace,monospace;color:#c2c2b0;background:#222222;border:0;border-left:2px solid #78824b;border-radius:0;padding:0 .5em;cursor:pointer;font-size:1em;line-height:1.5}
+.hz-bench-chip .hz-bench-go:hover{color:#222222;background:#78824b}
+/* HD-100 BENCH-CHIP DUAL END */

@@ -1,0 +1,2 @@
+timestamp,run_id,bot,model,thinking_budget,ttfb_seconds,prefill_seconds,prefill_source,generation_seconds,tokens_per_second,prompt_tokens,output_tokens,cached_tokens,cache_hit_pct,mtp_accept_pct,mtp_lines,context_window,context_used_pct,studio_match
+2026-12-10T15:28:29-08:00,sw-1210-151900-scout,scout,Qwen4-35B-A3B-oQ4e-mtp,,0.15,15.1,omlx stream_model_ttft,213.85,54.0,7372,10727,,,78.8,2,262144,2.81,dt=0s

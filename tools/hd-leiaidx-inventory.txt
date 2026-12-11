@@ -1,0 +1,52 @@
+== install inventory 2026-12-07 09:32:01 PM PST
+== git ls-tree --name-only HEAD
+.gitignore
+.hd-archify-suffix
+ROADMAP.md
+cage-hook-patch
+first-launch.png
+frame-test.png
+hz-full-texture.png
+icon
+launch.sh
+mcp
+media
+prompts
+rendered
+send-test.png
+server
+static
+tests
+tools
+== tracked install-related (git ls-files | grep)
+first-launch.png
+launch.sh
+mcp/playwright/node_modules/playwright-core/README.md
+mcp/playwright/node_modules/playwright-core/bin/install_media_pack.ps1
+mcp/playwright/node_modules/playwright-core/bin/install_webkit_wsl.ps1
+mcp/playwright/node_modules/playwright-core/bin/reinstall_chrome_beta_linux.sh
+mcp/playwright/node_modules/playwright-core/bin/reinstall_chrome_beta_mac.sh
+mcp/playwright/node_modules/playwright-core/bin/reinstall_chrome_beta_win.ps1
+mcp/playwright/node_modules/playwright-core/bin/reinstall_chrome_stable_linux.sh
+mcp/playwright/node_modules/playwright-core/bin/reinstall_chrome_stable_mac.sh
+mcp/playwright/node_modules/playwright-core/bin/reinstall_chrome_stable_win.ps1
+mcp/playwright/node_modules/playwright-core/bin/reinstall_msedge_beta_linux.sh
+mcp/playwright/node_modules/playwright-core/bin/reinstall_msedge_beta_mac.sh
+mcp/playwright/node_modules/playwright-core/bin/reinstall_msedge_beta_win.ps1
+mcp/playwright/node_modules/playwright-core/bin/reinstall_msedge_dev_linux.sh
+mcp/playwright/node_modules/playwright-core/bin/reinstall_msedge_dev_mac.sh
+mcp/playwright/node_modules/playwright-core/bin/reinstall_msedge_dev_win.ps1
+mcp/playwright/node_modules/playwright-core/bin/reinstall_msedge_stable_linux.sh
+mcp/playwright/node_modules/playwright-core/bin/reinstall_msedge_stable_mac.sh
+mcp/playwright/node_modules/playwright-core/bin/reinstall_msedge_stable_win.ps1
+mcp/playwright/node_modules/playwright/README.md
+mcp/playwright/node_modules/playwright/lib/agents/copilot-setup-steps.yml
+== untracked install-related (git ls-files --others --exclude-standard | grep)
+tools/hd-autopush-setup.sh
+== installed outside the repo
+-rw-r--r-- 1 blake blake 352 Dec  6 18:06 /home/USER/.config/systemd/user/horizon.service
+-rw-r--r-- 1 blake blake 267 Dec  6 18:05 /home/USER/.local/share/applications/horizon.desktop
+== git status -sb | head -1
+## main
+== git tag
+v0.2.0

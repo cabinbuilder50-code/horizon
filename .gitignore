@@ -1,0 +1,32 @@
+# build output
+target/
+server/target/
+bin/horizon-server
+# runtime + secrets
+horizon.json
+horizon.log
+*.log
+*.key
+*.pass
+*.token
+.env
+forgejo/
+forgejo-run/
+# backups and run artifacts
+*.bak*
+*.rolledback*
+*.git-nested*
+*.done
+*.captest-*
+*.out
+# autopush: push token dir + unpublished Qwen wiki drafts
+.secrets/
+media/drafts/
+# HD-98: run artifacts stay local
+backups/
+tools/hd*-payload-*/
+__pycache__/
+*.pyc
+# HD-100: LAN RAG venv, model and store copy stay local
+.venv-rag/
+data/

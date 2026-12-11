@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROADMAP: Add a model (plan, not yet proven live)</title>
+<style>
+html{background:#191919}
+body{margin:0;padding:28px 18px 60px;color:#c2c2b0;font-family:'JetBrainsMono Nerd Font',ui-monospace,Menlo,monospace;font-size:13px;line-height:1.55}
+main{max-width:760px;margin:0 auto}
+.tag{display:inline-block;padding:2px 8px;border:1px solid #c9a554;color:#c9a554;letter-spacing:.14em;font-size:11px}
+h1{font-size:18px;margin:14px 0 4px;color:#c2c2b0;letter-spacing:.04em}
+.sub{color:#8a8f6a;margin:0 0 18px}
+.warn{border-left:2px solid #c9a554;background:#191919cc;padding:8px 12px;margin:14px 0;color:#c9a554}
+.step{border-left:2px solid #78824b;background:#1f1f1c;padding:10px 14px;margin:14px 0}
+.step h2{margin:0 0 6px;font-size:13px;color:#78824b;letter-spacing:.12em;text-transform:uppercase}
+code,pre{font-family:inherit;background:#191919;color:#c2c2b0;border:1px solid #2e2e28}
+code{padding:0 4px}
+pre{padding:8px 10px;white-space:pre-wrap;word-break:break-word;margin:8px 0;border-left:2px solid #78824b}
+a{color:#78824b}
+a:hover{color:#c2c2b0}
+.btn{display:inline-block;padding:5px 12px;border:1px solid #78824b;text-decoration:none;margin:4px 8px 4px 0}
+.muted{color:#8a8f6a}
+b{color:#c2c2b0}
+</style></head><body><main>
+<span class="tag">ROADMAP &middot; A PLAN, NOT PROVEN LIVE</span>
+<h1>Add a model to Horizon</h1>
+<p class="sub">Five steps. Nothing here is automated yet, and Horizon has no add-model button that writes settings.</p>
+<div class="warn">This page is a roadmap. It is deliberately not in the /horizon/help wiki, which records only what has been proven live. Horizon never writes oMLX settings: the oMLX bot owns them.</div>
+
+<div class="step"><h2>1. Pick the model</h2>
+On the Studio, oMLX loads and manages the local models, so a local model is chosen and loaded in the oMLX admin, not in Horizon. For a cloud model, choose the id from that provider's model list.
+<div><a class="btn" href="http://<STUDIO_LAN_IP>:8000/admin" target="_blank" rel="noopener">Open Studio oMLX admin (new tab)</a></div></div>
+
+<div class="step"><h2>2. Set its endpoint</h2>
+Local: Horizon sends every model id that does not start with <code>xai/</code> to one upstream, Studio oMLX at <code>http://<STUDIO_LAN_IP>:8000/v1</code> (set by <code>HORIZON_UPSTREAM</code>, default <code><STUDIO_LAN_IP>:8000</code>). A second local endpoint is not built yet.<br>
+Cloud: the only cloud backend today is <code>backends.xai</code> in <code>horizon.json</code> (<code>base_url</code> <code>https://api.x.ai/v1</code>, key read from a key file; never paste a key into the chat). Other cloud backends are not built yet.</div>
+
+<div class="step"><h2>3. Test the connection</h2>
+The model's id should appear in the endpoint's model list:
+<pre>curl -s http://<STUDIO_LAN_IP>:8000/v1/models
+curl -s http://127.0.0.1:8091/v1/models</pre>
+The first is Studio oMLX itself, the second is what Horizon offers in the model menu. If the first needs a key, check it in the oMLX admin. Stop here if the id is missing.</div>
+
+<div class="step"><h2>4. Register it in horizon.json</h2>
+Back up first, then edit <code>~/horizon/horizon.json</code>. Horizon re-reads it on every request, so no restart is needed for these keys.
+<pre>cp -a ~/horizon/horizon.json ~/horizon/horizon.json.bak.$(date +%Y%m%d-%H%M%S)</pre>
+<b>Cloud model:</b> add its id to <code>backends.xai.models</code>.<br>
+<b>Default:</b> <code>default_model</code> (local) or <code>backends.xai.default_model</code>.<br>
+<b>Size limits:</b> <code>prompt_body_caps</code> per backend: <code>context_tokens</code>, <code>fraction</code>, <code>max_tokens</code> (for Qwen today 65536, 0.10, 6553).<br>
+<b>Context meter:</b> <code>context_meter</code> <code>yellow_tokens</code>, <code>red_tokens</code> and <code>calibrated</code> (today 32768, 40960, uncalibrated). Set these from the new model's real context size, about half and about two thirds of it.</div>
+
+<div class="step"><h2>5. Verify it responds</h2>
+Pick the model in the chat, send a short message such as "say hi", then check the log:
+<pre>tail -n 40 ~/horizon/horizon.log | grep -E "CHAT model=|upstream|502"</pre>
+Look for a <code>CHAT model=&lt;id&gt;</code> line and no upstream error. If it fails, restore the backup from step 4.</div>
+
+<p class="muted">Back to <a href="/admin/chat">Horizon chat</a></p>
+</main></body></html>

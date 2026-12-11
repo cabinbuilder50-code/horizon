@@ -1,0 +1,114 @@
+{
+  "bot_names": {
+    "horizon-system.txt": "🌅 Horizon",
+    "grok-system.txt": "☁️ Zenith"
+  },
+  "context_meter": {
+    "yellow_tokens": 40960,
+    "red_tokens": 53248,
+    "context_tokens": 65536,
+    "calibrated": true
+  },
+  "mcp_passthrough": true,
+  "mcp_allowed_tools": [
+    "localweb__search",
+    "localweb__scrape",
+    "playwright__scrape_url",
+    "playwright__screenshot_url",
+    "playwright__get_page_metadata",
+    "hz__list",
+    "hz__read",
+    "hz__grep",
+    "hz__write",
+    "hz__replace",
+    "hz__check",
+    "hz__status",
+    "hz__git_status",
+    "archify__render",
+    "horizon__leia",
+    "rag__rag_stats",
+    "rag__list_collections",
+    "rag__query_rag",
+    "hzrag__query",
+    "hzrag__stats",
+    "hzrag__list_collections",
+    "horizon__benchmark"
+  ],
+  "default_model": "Qwen4-35B-A3B-oQ4e-mtp",
+  "cage_enabled": false,
+  "mcp_local_servers": {
+    "playwright": {
+      "command": "/home/USER/.local/share/mise/installs/node/26.14.0/bin/node",
+      "args": [
+        "/home/USER/horizon/mcp/playwright/server.mjs"
+      ],
+      "env": {
+        "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD": "1",
+        "HZ_CHROMIUM": "/usr/bin/chromium"
+      }
+    },
+    "hz": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "/home/USER/horizon/tools/hz-dev-mcp.py"
+      ]
+    },
+    "hzrag": {
+      "command": "/home/USER/horizon/.venv-rag/bin/python",
+      "args": [
+        "/home/USER/horizon/tools/hzrag-mcp.py"
+      ],
+      "env": {
+        "HZRAG_DB": "/home/USER/horizon/data/hermes-chroma_db",
+        "HZRAG_MODEL_DIR": "/home/USER/horizon/data/models/qwen3-embedding-0.6b",
+        "HZRAG_COLLECTION": "agent-memory",
+        "ANONYMIZED_TELEMETRY": "False",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "HZRAG_DTYPE": "float32"
+      }
+    }
+  },
+  "backends": {
+    "xai": {
+      "leia_stable_tools": false,
+      "label": "xAI Grok",
+      "base_url": "https://api.x.ai/v1",
+      "models": [
+        "grok-4.3",
+        "grok-4.5",
+        "grok-4.6",
+        "grok-4.7"
+      ],
+      "api_key_file": "<REDACTED>",
+      "system_prompt_file": "prompts/grok-system.txt",
+      "default_model": "grok-4.3",
+      "image_model": "grok-imagine-image-2.0",
+      "video_model": "grok-imagine-video-1.5-lite",
+      "video_resolution": "480p",
+      "video_duration": 3,
+      "server_tools": [
+        "web_search",
+        "x_search",
+        "code_execution"
+      ]
+    }
+  },
+  "prompt_descriptions": {
+    "horizon-system.txt": "general chat",
+    "grok-system.txt": "general chat"
+  },
+  "prompt_body_caps": {
+    "qwen": {
+      "context_tokens": 65536,
+      "fraction": 0.1,
+      "max_tokens": 6553
+    },
+    "grok": {
+      "context_tokens": 1000000,
+      "fraction": 0.02,
+      "max_tokens": 20000
+    }
+  },
+  "prompt_models": {}
+}

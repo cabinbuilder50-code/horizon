@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horizon Reference</title>
+<style>
+:root{--bg:#222222;--bone:#c2c2b0;--olive:#78824b;--panel:#191919}
+*{box-sizing:border-box;border-radius:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--bone);font-family:'Andika','Comic Neue',system-ui,sans-serif;font-size:15px;line-height:1.6;padding-top:52px}
+h1,h2,h3{color:var(--olive);font-weight:600;line-height:1.25}
+h1{font-size:30px;margin:0 0 8px;padding-bottom:8px;border-bottom:2px solid var(--olive)}
+h2{font-size:22px;margin:0 0 12px;padding-bottom:6px;border-bottom:2px solid var(--olive)}
+h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin:18px 0 6px}
+a{color:var(--olive)}
+a:hover{color:var(--bone)}
+code,pre,.mono{font-family:'JetBrains Mono','JetBrainsMono Nerd Font',ui-monospace,monospace;font-size:13px}
+code{background:var(--panel);padding:1px 5px;border:1px solid #3a3a33}
+pre{background:var(--panel);border:2px solid var(--panel);border-left:2px solid var(--olive);padding:12px 14px;overflow-x:auto;margin:10px 0;color:var(--bone);line-height:1.45}
+pre code{background:none;border:0;padding:0}
+section{border:2px solid var(--olive);background:var(--bg);padding:16px 18px;margin:22px 0}
+nav.toc{border:2px solid var(--olive);padding:12px 18px;margin:18px 0}
+nav.toc ul{columns:2;margin:6px 0 0;padding-left:18px}
+nav.toc li{margin:2px 0}
+.diagram-link{display:block;border:2px solid var(--olive);background:var(--panel);padding:14px 16px;margin:16px 0;font-size:18px;text-decoration:none;color:var(--olive)}
+.diagram-link:hover{background:var(--olive);color:var(--bg)}
+.diagram-link small{display:block;font-size:12px;color:var(--bone);margin-top:2px}
+.diagram-link:hover small{color:var(--bg)}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}
+th,td{border:2px solid var(--olive);padding:6px 8px;vertical-align:top;text-align:left}
+th{background:var(--panel);color:var(--olive);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+td ul{margin:0;padding-left:18px}
+ul,ol{margin:6px 0;padding-left:22px}
+li{margin:4px 0}
+.top{text-align:right;margin:10px 0 0;font-size:13px}
+footer{margin-top:28px;padding-top:10px;border-top:2px solid var(--olive);font-size:13px}
+.hz-back-bar{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#222222;color:#c2c2b0;border-bottom:2px solid #78824b;border-radius:0;padding:8px 12px;font-family:'JetBrains Mono','JetBrainsMono Nerd Font',ui-monospace,monospace;font-size:13px;line-height:1.3;}
+.hz-back-bar a{color:#c2c2b0;text-decoration:none;border:2px solid #78824b;border-radius:0;padding:4px 10px;background:#222222;}
+.hz-back-bar a:hover{color:#222222;background:#78824b;}
+main{max-width:900px;margin:0 auto;padding:24px 20px 64px}
+@media (max-width:700px){nav.toc ul{columns:1}}
+
+/* HD-79 Archify play link + node list in /help (Miasma). */
+.hz-play-btn{display:inline-block;background:#78824b;color:#222222 !important;border:2px solid #78824b;border-radius:0;padding:.35em .9em;font-weight:700;text-decoration:none}
+.hz-play-btn:hover{background:#222222;color:#c2c2b0 !important}
+ul.hz-arch-nodes li{margin:.35em 0}
+ul.hz-arch-nodes small{color:#78824b}
+</style>
+</head>
+<body>
+<nav class="hz-back-bar" aria-label="Horizon navigation">
+<a href="/admin/chat">Back to chat</a>
+<a href="/horizon/media/horizon-help-arch.html">Architecture diagram</a>
+</nav>
+
+<main id="top">
+<h1>Horizon Reference</h1>
+<p id="overview">Horizon is Blake's local chat console. A small Rust server on this Desktop (127.0.0.1:8091) serves the chat page and routes each message either to the Qwen models on the Studio or, for <code>xai/</code> models, to xAI's Grok. Both can use Horizon's hz__ file tools. Grok can also use xAI server-side search and code execution, generate images and video, and read attached pictures. This page is the reference for every part; facts not yet established are marked <b>TBD</b>.</p>
+
+<a class="diagram-link" href="/horizon/media/horizon-help-arch.html">Architecture diagram &rarr;<small>Interactive map of the whole stack, served from /horizon/media/horizon-help-arch.html</small></a>
+
+<nav class="toc" aria-label="Table of contents">
+<strong>Contents</strong>
+<ul>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#quickref">Command and tool quick reference</a></li>
+<li><a href="#dataflow">Data flow overview</a></li>
+<li><a href="#server">Rust server</a></li>
+<li><a href="#compare">Grok vs Qwen</a></li>
+<li><a href="#picker">Model picker and status light</a></li>
+<li><a href="#tools">Picker row and Tools pop-up</a></li>
+<li><a href="#coderepo">Code Repository</a></li>
+<li><a href="#commands">Slash commands</a></li>
+<li><a href="#msgtools">Message tools</a></li>
+<li><a href="#hztools">Horizon dev tools (hz__)</a></li>
+<li><a href="#gitstatus">Repo status tool (hz__git_status)</a></li>
+<li><a href="#mcp">MCP passthrough</a></li>
+<li><a href="#playwright">Playwright tools</a></li>
+<li><a href="#cage">Cage</a></li>
+<li><a href="#prompts">Prompt system</a></li>
+<li><a href="#ports">Multi-instance ports</a></li>
+<li><a href="#grok">Grok integration</a></li>
+<li><a href="#leia">Leia</a></li>
+<li><a href="#archify">Archify integration</a></li>
+<li><a href="#autoreview">Auto-review rule</a></li>
+<li><a href="#newprompt">New prompt workflow (retired)</a></li>
+<li><a href="#parallel-tools">Parallel tool calls and sub-agents</a></li>
+<li><a href="#tbd">What is still TBD</a></li>
+<li><a href="#hd70-skills">Skills: bots Leia loads on demand (HD-70)</a></li>
+<li><a href="#hd96-new-bots">Librarian, Scout and a parked Studio (HD-96)</a></li>
+<li><a href="#hd97-studio-live">Studio bot is live</a></li>
+<li><a href="#hd71-bots">Bots: create, delete and the questionnaire (HD-71)</a></li>
+<li><a href="#hd72-combo">Bot names, fonts, iPad, admin (HD-72)</a></li>
+<li><a href="#hd79-agents">Bots from agent.md: the Bot row and the prompt viewer (HD-79)</a></li>
+<li><a href="#hd81-newbot-agents">Create and delete bots: agent bots (HD-81)</a></li>
+<li><a href="#hd82-leia-skills">Seven more Leia skills (HD-82)</a></li>
+<li><a href="#hd94-skill-files">What a skill.md file is</a></li>
+<li><a href="#hd95-more-skills">Six more Leia skills and a real router map (HD-95)</a></li>
+<li><a href="#hd-storage">Storage and file layout</a></li>
+<li><a href="#hd100-intent-rule">Fleet rule and Archivist (HD-100)</a></li>
+</ul>
+</nav>
+
+<section id="quickref">
+<h2>Command and tool quick reference</h2>
+<table>
+<thead><tr><th>Command or tool</th><th>What it does</th><th>Works with</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><code>/image &lt;prompt&gt;</code></td><td>One image from the Grok image model, shown inline, saved to <code>~/horizon/media</code>. Earlier image prompt is used as context for revisions.</td><td>Grok model only</td><td><code>/image a lighthouse at dusk</code></td></tr>
+<tr><td><code>/image new &lt;prompt&gt;</code></td><td>Same, ignoring earlier context.</td><td>Grok model only</td><td><code>/image new a red kite over a field</code></td></tr>
+<tr><td><code>/video &lt;prompt&gt;</code></td><td>Short clip, shown inline as mp4. Animates the most recent image in the chat by default.</td><td>Grok model only</td><td><code>/video make the UFO beams pulse</code></td></tr>
+<tr><td><code>/video new &lt;prompt&gt;</code></td><td>Text-to-video only; no source image, no earlier context.</td><td>Grok model only</td><td><code>/video new waves on a beach</code></td></tr>
+<tr><td><code>/video &lt;prompt&gt; media/grok-img-&lt;id&gt;.jpg</code></td><td>Animate a specific saved image.</td><td>Grok model only</td><td><code>/video slow zoom media/grok-img-1796633224125-1.jpg</code></td></tr>
+<tr><td><code>/diagram &lt;description&gt;</code></td><td>Interactive Archify diagram (architecture or sequence), with an Open link.</td><td>Any model</td><td><code>/diagram browser to server to model</code></td></tr>
+<tr><td><code>/new</code></td><td>Fresh model context: inserts a divider; earlier messages stay visible but are not sent.</td><td>Page, any model</td><td><code>/new</code></td></tr>
+<tr><td><code>/help</code></td><td>A card of Open links read from <code>media/help-links.json</code>: this reference wiki, the architecture diagram and the Horizon repository. Both help pages keep a Back to chat bar.</td><td>Any model</td><td><code>/help</code></td></tr>
+<tr><td><code>/newbot</code></td><td>Creates a new bot as <code>agents/&lt;slug&gt;/agent.md</code>. The old <code>/newprompt</code> prompt-file wizard is retired.</td><td>Any model</td><td><code>/newbot</code></td></tr>
+<tr><td><code>plain words</code></td><td>Clear requests like &ldquo;make me a picture of &hellip;&rdquo; or &ldquo;animate this&rdquo; are routed to /image or /video.</td><td>Grok model only</td><td><code>make me a picture of a harbor</code></td></tr>
+<tr><td><code>archify__render</code></td><td>Native Horizon tool: the model writes an Archify spec, Horizon validates and renders it on this Desktop and returns an Open link.</td><td>Qwen or Grok, via tools</td><td><code>ask: draw a diagram of browser to server to model</code></td></tr>
+<tr><td><code>hz__list / hz__read / hz__grep</code></td><td>List, read or search files inside <code>~/horizon</code>.</td><td>Qwen or Grok, via tools</td><td><code>ask the model to read server/src/main.rs</code></td></tr>
+<tr><td><code>hz__replace / hz__write</code></td><td>Edit a file (replace prefers a unique snippet). Saves a timestamped .bak first.</td><td>Qwen or Grok, via tools</td><td><code>ask the model to patch a unique snippet</code></td></tr>
+<tr><td><code>hz__check / hz__status</code></td><td>Compile-check the Rust server (no install), or report service, /health and recent log lines.</td><td>Qwen or Grok, via tools</td><td><code>ask the model to run hz__check after a Rust edit</code></td></tr>
+<tr><td><code>hz__git_status</code></td><td>Read-only git state of <code>~/horizon</code>: changed and untracked files, diff summary, last commit and ahead/behind vs <code>forgejo/main</code>. Local refs only: no fetch, no network, no writes. Takes no arguments; output capped near 4 KB.</td><td>Any model (Qwen or Grok), via tools</td><td><code>ask the model: what is the repo status?</code></td></tr>
+</tbody>
+</table>
+<p>Slash matching is loose: case-insensitive, blanks after the slash are fine, but <code>/videos</code> and <code>/helpful</code> do not match. The hz__ tools are MCP tools, not slash commands. The olive Tools strip has slash entries: <code>/new</code>, <code>/help</code>, <code>/diagram</code>, <code>/image</code> and <code>/video</code>. Clicking one sends the command at once; text already in the composer becomes its subject. <code>/image</code> and <code>/video</code> need a Grok model and are greyed out otherwise. A bare <code>/diagram</code>, <code>/image</code> or <code>/video</code> asks for a subject instead of sending. <code>horizon__leia</code> (Leia) is Horizon's on-demand tool router: Qwen sees a one-line catalog of tools, and Leia fetches a tool's full schema only when that tool is picked. She is not a file tool or a command tool. When an Archify workflow is selected, its markdown export is attached as the WORKFLOW routing map.</p>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="dataflow">
+<h2>Data flow overview</h2>
+<p>One chat message, from the input box to the reply:</p>
+<pre><code>Browser chat page   127.0.0.1:8091/admin/chat
+   |  POST /v1/chat/completions  (full history + selected model id + any tools the page offers)
+   v
+horizon-server :8091
+   1. Host / Origin check (own names only, else 403)
+   2. latest message is /help     -&gt; help card from media/help-links.json, no model call
+   3. latest message is /diagram  -&gt; selected model writes spec
+                                     -&gt; Archify -&gt; media/archify-*.html -&gt; card
+   4. model id starts with xai/ ?
+        yes: /image, /video or a clear plain-words request
+                 -&gt; api.x.ai image / video -&gt; media/grok-* -&gt; card
+             otherwise: grok-system.txt + RUNTIME CAPABILITIES
+                 if backends.xai.server_tools is non-empty:
+                     -&gt; api.x.ai /v1/responses (web_search, x_search, code_interpreter)
+                     -&gt; if that fails, fall back to /v1/chat/completions
+                     -&gt; citations become a SOURCES link row
+                 else:
+                     -&gt; api.x.ai /v1/chat/completions
+                 Grok may also call Horizon tools: hz__*, localweb__search, and any
+                 other allowed tools the page listed
+        no : horizon-system.txt (if the page sent none), thinking off
+                 -&gt; Studio oMLX <STUDIO_LAN_IP>:8000 (Qwen)
+                      Qwen tools: /v1/mcp/execute -&gt; allowlist
+                          -&gt; localweb__* on the Studio, Playwright MCP, hz-dev MCP, or native archify__render
+   5. reply passes the never-leak-thinking filter
+      (frame_only, default on: text before the frame is dropped; a reply with
+       no frame at all is still shown, so a short unframed answer is not blanked)
+                 -&gt; page
+   6. Cage on? final answer's spoken text -&gt; alba-omlx-speak --seat horizon</code></pre>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="server">
+<h2>Rust server</h2>
+<h3>What it is</h3>
+<p>Horizon is a small Rust server (standard library plus <code>serde_json</code> only) that serves the chat page on 127.0.0.1 and sits between the page and the models. The user service <code>horizon.service</code> runs <code>~/horizon/bin/horizon-server</code> from the working directory <code>~/horizon</code>.</p>
+
+<h3>How to use it</h3>
+<p>Open <code>http://127.0.0.1:8091/admin/chat</code> (the root path redirects there), or run <code>~/horizon/launch.sh</code>, which starts the service if the port is not listening and then opens the page. Logs are appended to <code>~/horizon/horizon.log</code>.</p>
+<h3>Data flow</h3>
+<ol><li>The page sends <code>POST /v1/chat/completions</code> with the full message history and the selected model id. Horizon keeps no conversation state.</li><li>Every request first passes a Host and Origin check: only <code>127.0.0.1</code>, <code>localhost</code> and <code><DESKTOP_LAN_IP></code> on Horizon's own port are accepted; anything else gets 403.</li><li>The latest user message is checked for <code>/help</code>, then <code>/diagram</code>; then the model id decides the path (<code>xai/</code> goes to Grok, anything else to the Studio).</li><li>On the Grok path, a non-empty <code>backends.xai.server_tools</code> list sends the request through the Responses bridge in <code>server/src/xresp.rs</code>. If that call fails, Horizon falls back to ordinary chat completions.</li><li>The reply passes the never-leak-thinking filter. With <code>frame_only</code> (default on, overridable in <code>horizon.json</code>), text before the olive frame is dropped; a reply that never emits a frame is still shown, so a short unframed answer is not blanked.</li></ol>
+<h3>Key files and settings</h3>
+<ul><li><code>server/src/main.rs</code>: listener, routing, Host/Origin guard, stub endpoints, upstream client, MCP handlers, the /image /video /diagram /help cards, Cage spawning, the Grok Responses attempt and fallback, config loading.</li><li><code>server/src/chat.rs</code>: request shaping and reply shaping, including the frame_only filter.</li><li><code>server/src/filter.rs</code>: removes <code>&lt;think&gt;</code>, <code>&lt;thinking&gt;</code> and <code>&lt;|content_thinking|&gt;</code> spans, even when split across streamed chunks.</li><li><code>server/src/mcp.rs</code>, <code>grok.rs</code>, <code>xresp.rs</code>, <code>mediactx.rs</code>, <code>diagram.rs</code>, <code>help.rs</code>.</li><li><code>tools/hz-dev-mcp.py</code>: the local hz__ MCP server.</li><li><code>~/horizon/horizon.json</code>, <code>~/.config/systemd/user/horizon.service</code>, <code>~/horizon/launch.sh</code>.</li><li>Routes: <code>/admin/chat</code>, <code>/admin/static/*</code>, <code>/v1/models</code>, <code>/v1/chat/completions</code>, <code>/v1/mcp/tools</code>, <code>/v1/mcp/execute</code>, <code>/horizon/cage</code>, <code>/horizon/system-prompt</code>, <code>/horizon/grok/image</code>, <code>/horizon/grok/video</code>, <code>/horizon/media/&lt;file&gt;</code>, <code>/horizon/help</code>. <code>/health</code> and <code>/v1/models/status</code> are local stubs that always answer 200.</li></ul>
+<h3>Limits</h3>
+<ul><li>Listens on 127.0.0.1 only. The Studio address defaults to <code><STUDIO_LAN_IP>:8000</code> (override: <code>HORIZON_UPSTREAM</code>).</li><li>Changing Rust code needs a rebuild and a service restart. Prompts, <code>horizon.json</code> and the page files do not. Adding or changing a local MCP server's tool list needs a restart, because the listing is cached until then.</li><li>The page is adapted from the oMLX chat page; the unmodified copy is kept at <code>rendered/chat.orig.html</code>.</li></ul>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="compare">
+<h2>Grok vs Qwen</h2>
+<h3>What it is</h3>
+<p>The same chat page can talk to the local Qwen model on the Studio or to Grok in xAI's cloud. Pick the model in the pill. The two paths share Horizon's slash commands, hz__ file tools and local web search, but they differ in cost, privacy, search, media and how replies arrive.</p>
+
+<p>Side by side, as of this page's generated date. &ldquo;Wired&rdquo; means the server and allowlist actually offer it; the prompts sometimes say less (see Prompt system).</p>
+<table>
+<thead><tr><th></th><th>Local Qwen (Studio oMLX)</th><th>Grok (<code>xai/</code>, api.x.ai)</th></tr></thead>
+<tbody>
+<tr><th>Who / where</th><td>Qwen4-35B-A3B-oQ4e-mtp on the Mac Studio at <STUDIO_LAN_IP>:8000. Olive frame labelled <code>STUDIO // M1 MAX</code>.</td><td>Grok models listed in <code>horizon.json</code> (default grok-4.7). Olive frame labelled <code>XAI // CLOUD</code>. Traffic leaves the LAN.</td></tr>
+<tr><th>Can</th><td><ul>
+<li>Chat and reasoning on the Studio, with thinking off unless the page asks.</li>
+<li>Horizon hz__ tools (list, read, grep, write, replace, cargo check, status), sandboxed to <code>~/horizon</code>.</li>
+<li><code>localweb__search</code> and, on the allowlist, <code>localweb__scrape</code>.</li>
+<li>Playwright tools, when the page offers them.</li>
+<li><code>archify__render</code>: a native Horizon tool that renders an interactive Archify diagram on this Desktop and returns a link.</li>
+<li><code>/diagram</code>, <code>/help</code>, <code>/new</code>, message tools, Cage (if enabled).</li>
+</ul></td><td><ul>
+<li>Chat and reasoning through api.x.ai.</li>
+<li>The same hz__ tools, <code>archify__render</code>, <code>localweb__search</code>, and Playwright tools when the page offers them.</li>
+<li>xAI server-side <code>web_search</code>, <code>x_search</code> and <code>code_execution</code> (sent as <code>code_interpreter</code>) when <code>backends.xai.server_tools</code> is non-empty &mdash; as it is today.</li>
+<li>Understand images Blake attaches on the Responses path.</li>
+<li><code>/image</code>, <code>/video</code> (and plain-words routing to them), <code>/diagram</code>, <code>/help</code>, <code>/new</code>, Cage (if enabled).</li>
+<li>Citations shown as a SOURCES link row above OPTIONS.</li>
+</ul></td></tr>
+<tr><th>Can't</th><td><ul>
+<li>Delete files, run a general shell, rebuild, install or restart Horizon (hz__check is compile-check only).</li>
+<li>Read the Grok key or anything under <code>.horizon</code>.</li>
+<li>Call xAI, or run <code>/image</code> / <code>/video</code> (those are not intercepted on this path).</li>
+<li>Use xAI's built-in web search, X search or code execution.</li>
+</ul></td><td><ul>
+<li>The same: no delete, no general shell, no rebuild, no restart, no reading the key.</li>
+<li>No access to Blake's other bots.</li>
+<li>Must not invent a search or a code run that did not actually return.</li>
+</ul></td></tr>
+<tr><th>How to use</th><td>Pick the local model in the pill (the default). Type as usual. For file work, ask it to use the hz__ tools and to <code>hz__check</code> after Rust edits. For current facts, it is steered toward <code>localweb__search</code>.</td><td>Pick an <code>xai/</code> model. For news or the live web, it should use <code>web_search</code>; for X posts, <code>x_search</code>; for exact numbers, <code>code_execution</code>. For Horizon files, the same hz__ tools. Attach an image to have it describe what is in the picture. Use <code>/image</code> and <code>/video</code> for generation. Turn server-side tools off by setting <code>backends.xai.server_tools</code> to <code>[]</code> (no rebuild).</td></tr>
+<tr><th>Cost</th><td>Runs on the Studio. No xAI bill for the chat itself or for hz__ / localweb / Playwright calls.</td><td>xAI bills chat, server-side tools, image and video. The Grok prompt says search costs money per use and not to search for chit-chat or stable facts. Exact rates are not in this repository. An empty <code>server_tools</code> list turns those tools off without a rebuild.</td></tr>
+<tr><th>Privacy</th><td>Chat and tool results stay on the Desktop and the Studio (the LAN). hz__ file reads do not leave the LAN.</td><td>Chat, attached images, /image and /video prompts, and any file text Grok reads with hz__ tools are sent to api.x.ai. Horizon sets <code>store: false</code> on Responses requests. The picker shows a LAN-exit notice while an <code>xai/</code> model is selected.</td></tr>
+<tr><th>How replies arrive</th><td>Streamed from the Studio, then filtered (thinking stripped; frame_only as above). Short replies that skip the frame are still shown.</td><td>When server-side tools are on, Horizon waits for the finished Responses result (not a live token stream; the log line is <code>XRESP ok Ns</code>) and then plays it as one burst if the page asked for a stream. If Responses fails, it falls back to streaming chat completions.</td></tr>
+</tbody>
+</table>
+
+<h3>Capability matrix</h3>
+<table>
+<thead><tr><th>Feature</th><th>Qwen (local)</th><th>Grok (<code>xai/</code>)</th></tr></thead>
+<tbody>
+<tr><td>Chat / reasoning</td><td>Yes, Studio oMLX</td><td>Yes, api.x.ai</td></tr>
+<tr><td>hz__ file tools</td><td>Yes, results stay on the LAN</td><td>Yes, file text goes to api.x.ai</td></tr>
+<tr><td><code>localweb__search</code> / <code>localweb__scrape</code></td><td>Yes (search is what the prompt emphasises)</td><td>Yes, when the page lists them</td></tr>
+<tr><td>Playwright tools</td><td>Allowed; the empty-parameters bug is fixed</td><td>Same, when listed</td></tr>
+<tr><td><code>archify__render</code> (native diagram tool)</td><td>Yes, spec and render stay on the LAN</td><td>Yes; the spec Grok writes goes through api.x.ai, the render runs on this Desktop</td></tr>
+<tr><td>xAI <code>web_search</code>, <code>x_search</code>, <code>code_execution</code></td><td>No</td><td>Yes, when <code>server_tools</code> is non-empty (current default: on)</td></tr>
+<tr><td>Attached image understanding</td><td>Only if the model reports vision support (TBD for the current default)</td><td>Yes, on the Responses path (<code>input_image</code>)</td></tr>
+<tr><td><code>/image</code> and <code>/video</code></td><td>Not intercepted</td><td>Yes, plus plain-words routing</td></tr>
+<tr><td><code>/diagram</code>, <code>/help</code>, <code>/new</code></td><td>Yes</td><td>Yes</td></tr>
+<tr><td>SOURCES citation row</td><td>The Qwen prompt can ask for a Sources line from local search</td><td>Horizon builds a SOURCES link row from xAI citations</td></tr>
+<tr><td>Delete / shell / rebuild / restart / read the key</td><td>No</td><td>No</td></tr>
+</tbody>
+</table>
+
+<h3>How to use it</h3>
+<p>Use the comparison table at the top of this section for a side-by-side view, then the capability matrix for individual features. Switching models is enough; no rebuild.</p>
+<h3>Data flow</h3>
+<ol><li>The page sends the selected model id on every request.</li><li>Ids starting with <code>xai/</code> take the Grok path (api.x.ai). Every other id is proxied to Studio oMLX.</li><li>Both paths can offer Horizon MCP tools that are on the allowlist. Grok can also use xAI's own server-side tools when <code>backends.xai.server_tools</code> is non-empty.</li></ol>
+<h3>Key files and settings</h3>
+<ul><li><code>horizon.json</code>: <code>default_model</code> (currently <code>Qwen4-35B-A3B-oQ4e-mtp</code>), <code>backends.xai.models</code> and <code>server_tools</code>.</li><li><code>prompts/horizon-system.txt</code> (Qwen; frame label <code>STUDIO // M1 MAX</code>), <code>prompts/grok-system.txt</code> (Grok; frame label <code>XAI // CLOUD</code>).</li><li><code>server/src/main.rs</code>, <code>grok.rs</code>, <code>xresp.rs</code>.</li></ul>
+<h3>Limits</h3>
+<ul><li>Fixed on 2026-12-07: the Qwen SEARCH section no longer says <code>localweb__search</code> is its only tool. It now names local search and scrape, the hz__ tools and <code>archify__render</code>, and both prompts have a diagram section. Treat the table below as what is wired.</li><li>The file-map paragraphs in both prompts are slightly behind the live tree: they do not yet name <code>server/src/xresp.rs</code>, <code>ctxmeter.rs</code>, <code>lazytools.rs</code>, <code>newprompt.rs</code>, <code>modelsrv.rs</code>, <code>promptindex.rs</code>, <code>promptpick.rs</code>, <code>workflow.rs</code>, <code>tools/hz-dev-mcp.py</code> or <code>backends.xai.server_tools</code>.</li></ul>
+<h3>Live changes on 2026-12-07</h3>
+<ul><li>Qwen now receives a one-line TOOLS catalog instead of every full tool schema. <code>horizon__leia</code> (Leia) is Horizon's on-demand tool router: Qwen sees a one-line catalog of tools, and Leia fetches a tool's full schema only when that tool is picked. She is not a file tool or a command tool. <code>horizon__leia</code> and <code>localweb__search</code> carry full schemas on the first turn; <code>localweb__search</code> is always attached. Loading <code>horizon__leia</code> pulls one full schema by name. Tools that load stay attached for the rest of the chat. First-turn tool context fell from about 1,645 to about 186 tokens. The whole prompt fell from 6,152 to 4,997 tokens. Grok still gets full schemas. Execution is gated by <code>mcp_allowed_tools</code>. Removing <code>horizon__leia</code> from <code>mcp_allowed_tools</code> and restarting turns the trim off.</li><li><code>mcp_allowed_tools</code> is exactly <code>localweb__search</code>, <code>localweb__scrape</code>, <code>playwright__scrape_url</code>, <code>playwright__screenshot_url</code>, <code>playwright__get_page_metadata</code>, <code>hz__list</code>, <code>hz__read</code>, <code>hz__grep</code>, <code>hz__write</code>, <code>hz__replace</code>, <code>hz__check</code>, <code>hz__status</code>, <code>hz__git_status</code>, <code>archify__render</code>, <code>horizon__leia</code>. Nothing else is offered.</li><li>The olive Tools strip has a Prompt row showing the active prompt (e.g. <code>horizon-system.txt</code>). Clicking it lists the <code>.txt</code> and <code>.md</code> prompts in <code>prompts/</code> from <code>GET /horizon/prompts</code>. The pick is kept per window and sent as <code>horizon_prompt</code> (a list; the first name is used). The server accepts only plain file names directly in <code>prompts/</code>, falls back to the backend's default, and reports the file used in the <code>X-Horizon-Prompt</code> response header.</li><li>The same strip has an Archify workflow row listing saved diagrams (<code>media/archify-*.json</code>, newest first) from <code>GET /horizon/workflows</code>, with a none option. Each diagram has a markdown export <code>media/archify-&lt;id&gt;.md</code>, written on every <code>archify__render</code> and generated for older diagrams. The pick is kept per window and sent as <code>horizon_workflow</code>. On the Qwen path the server attaches that markdown as a WORKFLOW section, tells <code>horizon__leia</code> it is the routing map, and reports the name in the <code>X-Horizon-Workflow</code> response header. Bad names attach nothing.</li><li>The strip also has slash entries: <code>/new</code>, <code>/help</code>, <code>/diagram</code>, <code>/image</code> and <code>/video</code>. Clicking one sends the command at once; text already in the composer becomes its subject. <code>/image</code> and <code>/video</code> need a Grok model and are greyed out otherwise. A bare <code>/diagram</code>, <code>/image</code> or <code>/video</code> asks for a subject instead of sending.</li><li><code>GET /admin/dashboard</code> redirects to <code>/admin/chat</code>, like <code>/</code> and <code>/admin</code>. Wherever the wiki lists served endpoints, include <code>/admin/dashboard</code>.</li><li>Intent-execute rule (changed 2026-12-07, 8:02 PM PT): for every action the model states one short intent line, executes, and reports what the tool returned. There is no validation round, and it never repeats a call or re-reads a file already read this turn. It lives in the GROUND RULE of <code>prompts/horizon-docs-rules.txt</code> and in the INTENT, EXECUTE line of <code>prompts/horizon-system.txt</code> and <code>prompts/grok-system.txt</code>. It replaces the earlier intent, validate, double-verify rule.</li></ul>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="picker">
+<h2>Model picker and status light</h2>
+<h3>What it is</h3>
+<p>A pill in the picker row above the input box shows the selected model. Clicking it opens a popover with the model list. A small square on the pill is the status light for the Studio connection.</p>
+
+<h3>How to use it</h3>
+<p>Click the pill to switch models. Local Qwen models come from the Studio; cloud models are listed as <code>xai/&lt;name&gt;</code>. Open the popover to see status, latency, last model, last error and a Refresh button.</p>
+<h3>Data flow</h3>
+<ol><li><code>GET /v1/models</code> is proxied to the Studio and Horizon appends the <code>xai/</code> models from <code>horizon.json</code>. When the Studio is down Horizon still answers 200 with only the <code>xai/</code> models.</li><li>The status light therefore counts the Studio as up only if at least one non-<code>xai/</code> model is listed. It times that same request in the page.</li><li>It polls every 20 s, and pauses while the tab is hidden or any chat is generating. Slow means over 1.5 s; the check times out at 10 s.</li><li>Colours: olive up, amber-orange slow, red-brown down, grey not yet checked.</li></ol>
+<h3>Key files and settings</h3>
+<ul><li><code>static/horizon/status-light.js</code>, <code>static/css/horizon-theme.css</code>, <code>rendered/chat.html</code> (<code>#hz-status-dot</code>, <code>#hz-status-panel</code>).</li><li>Browser storage key <code>hz-status-last</code> remembers the last error and model.</li></ul>
+<h3>Limits</h3>
+<ul><li><code>/health</code> and <code>/v1/models/status</code> are stubs and are deliberately not used for the light.</li><li>The light reflects the model list request, not a real generation test.</li></ul>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="tools">
+<h2>Picker row and Tools pop-up</h2>
+<h3>What it is</h3>
+<p>The picker row sits just above the input box: the model pill (and reasoning level) on the left, the Grok notice and Stop button on the right. The typing line starts immediately under that row. The whole composer (picker plus input) is raised about two text lines by extra padding under the input dock. The original composer toolbar is hidden; its actions live in the Tools section at the bottom of the model popover.</p>
+
+<h3>How to use it</h3>
+<p>Open the model popover and scroll to the olive Tools strip. Rows (shown when the current model supports them): Cage speech, Upload image, Attach document, Attach audio or video, Web search, Microphone, Chat list, Settings, Sampling and profiles, Add new model, Temporary chat, Clear all chats. The strip also has a Prompt row showing the active prompt file, e.g. <code>horizon-system.txt</code>. Clicking it lists the <code>.txt</code> and <code>.md</code> files in <code>prompts/</code> from <code>GET /horizon/prompts</code>. The pick is kept per window and sent as <code>horizon_prompt</code> (a list; the first name is used). The server accepts only plain file names directly in <code>prompts/</code>, falls back to the backend's default, and reports the file used in the <code>X-Horizon-Prompt</code> response header. An Archify workflow row lists saved diagrams (<code>media/archify-*.json</code>, newest first) from <code>GET /horizon/workflows</code>, with a none option. Each diagram has a markdown export <code>media/archify-&lt;id&gt;.md</code>, written on every <code>archify__render</code> and generated for older diagrams. The pick is kept per window and sent as <code>horizon_workflow</code>. On the Qwen path the server attaches that markdown as a WORKFLOW section, tells <code>horizon__leia</code> (Leia), Horizon's on-demand tool router that fetches a tool's full schema only when a tool is picked, that it is the routing map, and reports the name in the <code>X-Horizon-Workflow</code> response header. Bad names attach nothing. The strip has slash entries: <code>/new</code>, <code>/help</code>, <code>/diagram</code>, <code>/image</code> and <code>/video</code>. Clicking one sends the command at once; text already in the composer becomes its subject. <code>/image</code> and <code>/video</code> need a Grok model and are greyed out otherwise. A bare <code>/diagram</code>, <code>/image</code> or <code>/video</code> asks for a subject instead of sending. The hint in Tools reads: type <code>/new</code> in the chat for a fresh model context. Enter sends. Stop appears only while a reply is streaming.</p>
+<h3>Data flow</h3>
+<ol><li>On load the page hides the original composer toolbar (the icons stay in the DOM so Tools can still click them).</li><li>Each Tools row calls the same page action the hidden button used.</li><li>While an <code>xai/</code> model is selected the picker row shows <em>Grok &middot; leaves LAN (api.x.ai) &middot; /image /video</em>.</li></ol>
+<h3>Key files and settings</h3>
+<ul><li><code>static/css/horizon-theme.css</code> (hidden toolbar, picker row, typing-line padding, raised composer).</li><li><code>static/horizon/hz-chat-ux.js</code>, <code>cage-toggle.js</code>, <code>clear-all-button.js</code>, <code>grok-lan-notice.js</code>.</li><li><code>rendered/chat.html</code>: <code>.hz-picker-row</code>, <code>#hz-tools-panel</code>, <code>.hz-grok-lan</code>.</li></ul>
+<h3>Limits</h3>
+<ul><li>Frontend only: a page reload picks up CSS and JS changes, no server rebuild.</li><li>Help pages (this wiki and the architecture diagram) have a fixed Back to chat bar that returns to <code>/admin/chat</code> in the same tab.</li><li><code>GET /admin/dashboard</code> redirects to <code>/admin/chat</code>, like <code>/</code> and <code>/admin</code>.</li></ul>
+<p><b>Add new model (menu item, added 2026-12-07, commit a97b955):</b> a row with a plus icon in the olive Tools strip at the bottom of the model popover (the olive options menu). It sits between <em>Sampling and profiles</em> and <em>Temporary chat</em> and is always shown. Clicking it opens the Add new model dialog described in the next paragraph (before 2026-12-07 it opened <code>/horizon/media/add-model-roadmap.html</code>, a roadmap page).</p>
+<p><b>Add new model presets and port probe (2026-12-07, proven live):</b> the dialog offers six servers that all speak the OpenAI chat format (<code>POST /v1/chat/completions</code>, models at <code>GET /v1/models</code>): Ollama (port 11434), LM Studio (1234), llama.cpp server (8080), oMLX / MLX on Apple Silicon (8000; MLX's own server defaults to 8080), vLLM (8000) and Custom OpenAI-compatible (you type host, port and an optional key). The host defaults to 127.0.0.1 and can be a LAN IPv4 address. <em>Check port</em> calls <code>GET /horizon/probe?host=&amp;port=[&amp;preset=]</code>, which accepts only loopback and private LAN IPv4 addresses (127/8, 10/8, 172.16/12, 192.168/16; 8.8.8.8 and hostnames get HTTP 403). It does a TCP connect (1.5 s limit), then <code>GET /v1/models</code>, and returns whether something is listening, whether it is OpenAI-compatible, the model ids, a guess at the server type and warnings: nothing listening, not OpenAI-compatible, looks like a different server than the one chosen, the port is Horizon itself, or the port is already used by another saved entry. Saving after any warning needs an explicit confirm (the server answers 409 <code>needs_confirm</code> until the box is ticked). Saved entries go in <code>horizon.json</code> under <code>model_servers</code>. A Custom key is written to <code>~/horizon/.secrets/modelsrv-&lt;id&gt;.key</code> (mode 600); <code>horizon.json</code> holds only <code>api_key_file</code>, like <code>backends.xai</code>, the key is never logged or returned, and the dialog shows it masked. Live check: 127.0.0.1:8091 listening, 127.0.0.1:1 not listening, Studio oMLX <STUDIO_LAN_IP>:8000 listening and OpenAI-compatible with models. <b>Limit:</b> saved servers are registered only; routing chat to them is not wired up yet. Files: <code>server/src/modelsrv.rs</code>, <code>static/horizon/hz-chat-ux.js</code>, the preset list in <code>rendered/chat.html</code>.</p>
+<p><b>Leia timing and status (2026-12-07, proven live):</b> every Leia log line now ends with <code>us=&lt;microseconds&gt;</code> (<code>LEIA ok</code>, <code>LEIA VALIDATE FAIL</code>, <code>LEIA VERIFY FAIL</code>, <code>LEIA prompt ok</code>, <code>LEIA PROMPT FAIL</code>, and the wizard's <code>NEWPROMPT leia</code>), measured with <code>std::time::Instant</code> around the in-process work. <code>GET /horizon/leia/status</code> returns <code>{loaded, last_action, micros, at, self_check_us}</code> from an in-memory last-action record; the self-check parses the prompt index and does one exact-name lookup and writes no log line, so polling is silent. The status pane (model popover) has Leia rows beside the Studio ones, refreshed by the 20 s poll and the Refresh button. Measured in the live test: tool load of <code>localweb__search</code> 89 &micro;s, prompt lookup for "general chat" 71 &micro;s, wizard enrichment 99 &micro;s, self-check 46 &micro;s. Files: <code>server/src/leiastat.rs</code>, <code>lazytools.rs</code>, <code>promptindex.rs</code>, <code>newprompt.rs</code>, <code>static/horizon/status-light.js</code>.</p>
+<p><b>CHAIN RULE and the wizard's approval line (2026-12-07, proven live):</b> line 1 of <code>prompts/horizon-system.txt</code> is now the CHAIN RULE (fold related sequential work into one script and raise one approval card); the approval-card rule is line 2. The /newprompt wizard no longer reads line 1: it finds the approval line by content (the first line starting "When multiple actions require" that mentions an approval card, else the first non-CHAIN RULE line) and writes the CHAIN RULE line into every new prompt's house rules once. A test prompt showed one approval line and one CHAIN RULE line, then was removed.</p>
+<p><b>Leia is the mandatory MCP router (2026-12-07, proven live):</b> <code>/v1/mcp/execute</code> refuses (HTTP 403) any tool the model has not loaded through <code>horizon__leia</code> in the conversation, after the unchanged <code>mcp_allowed_tools</code> check. The reply tells the model to call <code>horizon__leia</code> with the tool name first. Exempt: Leia herself and the always-on <code>localweb__search</code>. The relay has no conversation id on <code>/v1/mcp/execute</code>, so it judges a call against the conversation of the most recent chat request that carried tools; loads are restored from the Leia calls and results in the messages each turn. Each refusal logs <code>LEIA REFUSED name=... us=&lt;microseconds&gt;</code> and shows in <code>/horizon/leia/status</code> as the last action. Measured: refusal 0 &micro;s, Leia load 43 &micro;s. The router is inactive if <code>horizon__leia</code> is not in <code>mcp_allowed_tools</code>.</p>
+<p><b>Auto catalog and the Grok path (2026-12-07, request body inspected; no Grok API call was made):</b> catalog lines for the tools are generated from the MCP tool descriptions (first sentence, at most 110 characters, one line per tool) and appended to the system text; a tool that already has a line in the prompt's TOOLS section keeps that line (override and fallback). <code>GET /horizon/leia/catalog</code> shows both; the auto catalog build on the Qwen path took n/a &micro;s. On the Grok path the <code>tools</code> array is Leia plus <code>localweb__search</code> for the whole conversation and byte-identical on every turn (checked on three turns with Leia loads between them), so the xAI prompt cache prefix is not broken mid-chat; a tool Leia loads returns its full schema in her result and is called by name. The system text has no timestamp. <code>x-grok-conv-id: hz-&lt;hash of the first user message&gt;</code> is sent on each Grok request. Not verified against the live API: if xAI refuses a call to a tool missing from the array, set <code>backends.xai.leia_stable_tools</code> to <code>false</code> in <code>horizon.json</code> to send the page's full (still stable) tool list. Grok shaping took 210 &micro;s. Files: <code>server/src/lazytools.rs</code>, <code>main.rs</code>, <code>grok.rs</code>.</p>
+<p><b>Cage speech toggle (2026-12-07, proven live):</b> the button (also the Cage speech row in the Tools list) reads and sets the server's live state through <code>GET/POST /horizon/cage</code>; the new value applies to the very next reply without a restart and is written to <code>cage_enabled</code> in <code>horizon.json</code>, so it survives restarts (the startup log line shows it). The button shows <em>Cage on</em> / <em>Cage off</em> with the tooltip "Speak replies through Cage on the Desktop speakers". The log lines are <code>cage: on</code> and <code>cage: off</code>. Turning it off also stops speech already playing: Horizon starts each speak as its own process group, and on off it sends SIGTERM to that group and its child processes (then SIGKILL after 1.5 s) and logs <code>cage: off (interrupted pid=...)</code>. It touches only processes Horizon itself spawned, never another bot's speech. Live test: toggling off about 2 s after a long reply started killed the speak and left nothing in its group.</p>
+<p><b>Olive options menu overlay fix (commit 883de23):</b> the olive options menu (the model/Tools popover) opens downward from the top-docked composer and was rendering underneath the model output. A <code>/* HZ-MENUZ */</code> block appended to <code>static/css/horizon-theme.css</code> gives the composer bar (<code>.p-4.bg-surface.flex-shrink-0.hz-composer-top</code>) <code>position: relative</code> and <code>z-index: 100</code>, which lifts the composer above the conversation so the menu floats above the answer. The look is unchanged; a page reload picks it up.</p>
+<p>Docs repo: <a href="http://<DESKTOP_LAN_IP>:3300/blake/horizon-docs">http://<DESKTOP_LAN_IP>:3300/blake/horizon-docs</a> (<code>blake/horizon-docs</code> on Forgejo; LAN only, sign-in required).</p>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+<section id="coderepo">
+<h2>Code Repository</h2>
+<p>Horizon's code lives in <code>blake/horizon</code> on the self-hosted Forgejo instance at <a href="http://<DESKTOP_LAN_IP>:3300/blake/horizon">http://<DESKTOP_LAN_IP>:3300/blake/horizon</a>. The repo is private and LAN only, with secrets such as <code>horizon.json</code>, keys, tokens and logs kept out.</p>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="commands">
+<h2>Slash commands</h2>
+<h3>What it is</h3>
+<p>Typed commands the server (or the page) recognises. Matching is loose: case-insensitive, blanks allowed after the slash (<code>/ VIDEO wave</code> works), but the command word must stand alone (<code>/videos</code>, <code>/helpful</code> do not match).</p>
+
+<h3>How to use it</h3>
+<p>See the quick reference above. The olive Tools strip carries slash entries: <code>/new</code>, <code>/help</code>, <code>/diagram</code>, <code>/image</code> and <code>/video</code>. Clicking one sends the command at once; text already in the composer becomes its subject. <code>/image</code> and <code>/video</code> work only with an <code>xai/</code> model selected and are greyed out otherwise; <code>/diagram</code> and <code>/help</code> work with any model; <code>/new</code> is handled by the page. A bare <code>/diagram</code>, <code>/image</code> or <code>/video</code> asks for a subject instead of sending.</p>
+<h3>Data flow</h3>
+<ol><li><code>/help</code> and <code>/diagram</code> are intercepted before any model is chosen. <code>/help</code> makes no model call. <code>/diagram</code> uses the selected model to write the spec.</li><li><code>/image</code> and <code>/video</code> are recognised on the Grok path: Horizon calls api.x.ai, saves the result under <code>~/horizon/media</code> and replies with an inline card.</li><li><code>/image</code> prompts that read as revisions get the earlier image prompt prepended as context; <code>/image new</code> skips that. <code>/video</code> animates the most recent image in the chat by default, <code>/video new</code> is text-to-video only, and naming <code>media/grok-img-&lt;id&gt;.jpg</code> animates that file.</li><li>Plain-words routing on the Grok path sends clear requests such as &ldquo;make me a picture of &hellip;&rdquo; or &ldquo;animate this&rdquo; to <code>/image</code> or <code>/video</code> (the log shows <code>intent=image|video</code>). It is deliberately conservative.</li><li><code>/new</code> (page only, exact text, no attachments): inserts a divider. Messages above the latest divider stay visible but are not sent to the model.</li></ol>
+<h3>Key files and settings</h3>
+<ul><li><code>server/src/mediactx.rs</code>, <code>diagram.rs</code>, <code>help.rs</code>, <code>newprompt.rs</code>, <code>main.rs</code> (<code>help_links</code>), <code>static/horizon/hz-chat-ux.js</code> (<code>/new</code>).</li><li><code>media/help-links.json</code>: the /help card's Open links, read on every /help; if the file is missing or invalid the card falls back to the wiki and diagram only.</li><li><code>horizon.json</code>: <code>image_model</code> <code>grok-imagine-image-2.0</code>, <code>video_model</code> <code>grok-imagine-video-1.5-lite</code>, <code>video_resolution</code> <code>480p</code>, <code>video_duration</code> <code>3</code>.</li></ul>
+<h3>Limits</h3>
+<ul><li>With a Qwen model selected, <code>/image</code> and <code>/video</code> are not intercepted; the text goes to Qwen as an ordinary message.</li><li>Media requests cost money on the xAI account; Grok is told not to start large batches or long videos unless asked.</li><li>Horizon's /image, /video, /diagram and /help cards are already formatted by the server; the Grok prompt tells the model not to wrap or reprint them.</li></ul>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="msgtools">
+<h2>Message tools</h2>
+<h3>What it is</h3>
+<p>Small helpers on chat messages: a copy button on code blocks and a right-click menu on messages.</p>
+
+<h3>How to use it</h3>
+<p>Click the copy icon on a code block; it shows Copied for about 1.5 s. Right-click a message for: <b>Delete</b> (removes the message from the chat), <b>Add to chat</b> (appends the message, or the code block you clicked on, to the input box), <b>Start from here</b> (places a <code>/new</code>-style divider before that message and drops any later dividers).</p>
+<h3>Data flow</h3>
+<ol><li>Delete removes the message from the saved chat in the browser and refreshes the footer stats. It is refused while a reply is streaming.</li><li>Start from here and <code>/new</code> both work by inserting a divider; the request builder then sends only the messages after the latest divider.</li></ol>
+<h3>Key files and settings</h3>
+<ul><li><code>static/horizon/hz-chat-ux.js</code></li><li><code>static/css/horizon-theme.css</code></li></ul>
+<h3>Limits</h3>
+<ul><li><b>Delete leaves any generated media file on disk</b> in <code>~/horizon/media</code>; cleaning them up needs a server endpoint that does not exist yet.</li><li>Chats live in the browser's storage on this machine, not on the server.</li></ul>
+<h3 id="hd88-note">Live changes on 2026-12-10 (hd88)</h3>
+<ul><li><b>Right-click on highlighted text now offers Add to chat.</b> A small olive menu appears over the highlight; it inserts only the highlighted text at the cursor in the input box (or at the end), focuses the box, and never sends. Esc or a click elsewhere closes it. Right-click inside the input box keeps the browser's own menu, and with nothing highlighted the message menu above is unchanged.</li><li><b>Why the whole message used to go in:</b> the message menu's <b>Add to chat</b> always appended the entire message (or the code block clicked on) and ignored the highlight. Normal copy and paste of a highlight was never affected.</li><li><b>Code blocks have a labelled copy button.</b> It reads <b>copy all</b>, changes to <b>copied</b> for about 1.5 s, and copies the whole block's code (not the language label). It uses the browser clipboard and falls back to a hidden text box on a plain-http page.</li><li>File changed: <code>static/horizon/hz-chat-ux.js</code> only (no restart needed). Tested in the sandbox with a headless browser; on the Desktop the served file was checked, and the clicks themselves still need a look in a real browser.</li></ul>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="hztools">
+<h2>Horizon dev tools (hz__)</h2>
+<h3>What it is</h3>
+<p>A local stdio MCP server, <code>tools/hz-dev-mcp.py</code> (Python 3, standard library only), that lets the selected model list, read, search and edit files inside <code>~/horizon</code>. It is registered as <code>mcp_local_servers.hz</code> and enabled by naming its tools in <code>mcp_allowed_tools</code>. Both Qwen and Grok can be offered these tools.</p>
+<p><code>hz__git_status</code> (added 2026-12-07) lets any selected model see the repo state without a shell. It runs fixed read-only git commands in <code>~/horizon</code> (<code>git status --short</code>, <code>git diff --name-only</code>, the diff summary line, the last commit, and the ahead/behind count against the local <code>forgejo/main</code> ref). It never fetches, never touches the network, never writes, and never reads <code>.secrets/</code>. It is allowed in <code>mcp_allowed_tools</code> and named in both prompts, so Qwen (through Leia) and Grok (full list) are offered it.</p>
+
+<h3>How to use it</h3>
+<p>Ask either model to inspect or edit Horizon files. Prefer unique <code>hz__replace</code> edits after an <code>hz__read</code>. After a Rust edit, ask for <code>hz__check</code> and expect to be told when a rebuild and restart are needed. Every successful write or replace saves a timestamped <code>.bak.YYYYMMDD-HHMMSS</code> and returns that path.</p>
+<h3>Data flow</h3>
+<ol><li>Horizon starts the Python server for each call, sends initialize and one request, waits up to 60 s, then ends it.</li><li>Every path is resolved with <code>realpath</code> and must stay under <code>/home/USER/horizon</code>. The server refuses <code>..</code>, paths that escape by symlink, <code>target/</code>, <code>.git/</code>, <code>node_modules/</code>, edits under <code>bin/</code>, and anything whose path looks like <code>grok.key</code> or <code>.horizon</code>. Reads and writes are capped at 512 KB. Binary files are refused.</li><li>The seven file and service tools (plus <code>hz__git_status</code>, described above): <code>hz__list</code> (one folder), <code>hz__read</code> (line-numbered text, optional offset and limit), <code>hz__grep</code> (Python regex, skips <code>.bak</code> files, max 200 hits), <code>hz__write</code> (replace or create a whole file), <code>hz__replace</code> (the old snippet must match exactly once), <code>hz__check</code> (<code>cargo check --offline</code> in <code>server/</code>, 25 s limit; does not build, install or restart), <code>hz__status</code> (service state, <code>/health</code>, last 60 log lines with key-like lines filtered).</li></ol>
+<h3>Key files and settings</h3>
+<ul><li><code>tools/hz-dev-mcp.py</code></li><li><code>horizon.json</code> <code>mcp_local_servers.hz</code> and <code>mcp_allowed_tools</code></li><li>Both system prompts, under HORIZON DEV / HORIZON DEV FILE MAP.</li></ul>
+<h3>Limits</h3>
+<ul><li>There is no delete tool, no general shell, and no rebuild or restart tool. <code>hz__check</code> is compile-check only.</li><li>When Grok uses these tools, the file text it reads is sent to api.x.ai. Qwen's tool results stay on the Studio and this Desktop.</li><li>The tool list from local MCP servers is cached in the running server after the first complete listing and is only refreshed by restarting <code>horizon.service</code>.</li><li>The listing includes both <code>inputSchema</code> and <code>parameters</code> because the chat page reads <code>parameters</code>.</li></ul>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="gitstatus">
+<h2>Repo status tool (hz__git_status)</h2>
+<h3>What it is</h3>
+<p>A read-only tool added 2026-12-07 that lets any selected model see the state of the <code>~/horizon</code> repository without a shell. It takes no arguments, so it must be loaded through Leia before it can run on the Qwen path.</p>
+<h3>What it reports</h3>
+<p>Branch, <code>git status --short</code>, changed file names, a diff summary line, the last commit subject, and ahead/behind against the local <code>forgejo/main</code> ref. Output is capped near 4 KB.</p>
+<h3>Limits</h3>
+<ul><li>Local refs only: no fetch, no push, no network, no writes. It cannot commit, delete or move anything.</li><li>It never reads <code>.secrets/</code> or the Grok key file.</li><li>Live reading on 2026-12-09: branch <code>main</code>, last commit <code>4528be9</code> (HD-69), ahead 0 and behind 0 vs <code>forgejo/main</code>, with 32 status lines and 12 files changed, 78 insertions, 7 deletions still uncommitted.</li></ul>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="mcp">
+<h2>MCP passthrough</h2>
+<h3>What it is</h3>
+<p>Horizon can pass MCP tool listing and execution through to the Studio's MCP endpoint, filtered by an allowlist. It also hosts local stdio MCP servers (Playwright and hz-dev) and one native tool, <code>archify__render</code>, that runs inside the Horizon server itself.</p>
+
+<h3>How to use it</h3>
+<p>Enabled by <code>mcp_passthrough</code> in <code>horizon.json</code> (currently <code>true</code>). The page lists tools with <code>GET /v1/mcp/tools</code> and runs them with <code>POST /v1/mcp/execute</code>.</p>
+<h3>Data flow</h3>
+<ol><li>Tool listing: Horizon fetches the Studio's list, keeps only tools that pass both the hard allowlist in <code>mcp.rs</code> and the narrower <code>mcp_allowed_tools</code> list, then adds allowed local tools.</li><li>Execution: a name starting with a local server prefix (<code>hz__</code>, <code>playwright__</code>) runs that local server only if it is named in <code>mcp_allowed_tools</code>; otherwise the request must pass the allowlist and is forwarded to the Studio. Anything else gets 403.</li><li>Effective Studio tools today: <code>localweb__search</code> and <code>localweb__scrape</code>. Local tools allowed today: the eight <code>hz__*</code> tools (including <code>hz__git_status</code>), plus <code>playwright__scrape_url</code>, <code>playwright__screenshot_url</code> and <code>playwright__get_page_metadata</code>.</li><li>Local tool listings are cached in memory after the first complete listing and held until the process restarts.</li></ol>
+<h3>Key files and settings</h3>
+<ul><li><code>server/src/mcp.rs</code> (hard allowlist still includes, among others, <code>localweb__search</code>, <code>localweb__scrape</code>, and read-only RAG names; the narrower list in <code>horizon.json</code> is what is actually offered).</li><li><code>horizon.json</code>: <code>mcp_passthrough</code>, <code>mcp_allowed_tools</code>, <code>mcp_local_servers</code> (<code>hz</code> and <code>playwright</code>).</li></ul>
+<h3>Limits</h3>
+<ul><li>Grok can be offered the same Horizon MCP tools as Qwen; they are no longer Qwen-only.</li><li><b>Fixed:</b> Playwright tools used to reach the page with empty parameter forms, because the chat page reads a <code>parameters</code> field that Playwright's listing did not set. Horizon now copies <code>inputSchema</code> into <code>parameters</code> for every listed tool. Shipped 4:38 AM on 2026-12-07; a live page-scrape test passed at 10:32 AM.</li><li><b>TBD:</b> the search backend behind <code>localweb</code> (described as SearXNG on the Studio) is not visible from this repository.</li></ul>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="playwright">
+<h2>Playwright tools</h2>
+<h3>What it is</h3>
+<p>A local MCP server, <code>mcp/playwright/server.mjs</code>, that drives the system Chromium with Playwright (pinned to 1.65.2). It speaks newline-delimited JSON-RPC over stdio.</p>
+
+<h3>How to use it</h3>
+<p>Declared under <code>mcp_local_servers.playwright</code> and enabled by naming its tools in <code>mcp_allowed_tools</code>. Tools: <code>scrape_url</code>, <code>screenshot_url</code> (PNG under <code>mcp/playwright/shots/</code>), <code>get_page_metadata</code>.</p>
+<h3>Data flow</h3>
+<ol><li>Horizon starts the server for each call (60 s limit).</li><li>The server launches headless Chromium (<code>/usr/bin/chromium</code>, override <code>HZ_CHROMIUM</code>) with downloads off, service workers blocked and no permissions, then navigates with a 20 s limit.</li></ol>
+<h3>Key files and settings</h3>
+<ul><li><code>mcp/playwright/server.mjs</code>, <code>package.json</code></li><li><code>horizon.json</code></li></ul>
+<h3>Limits</h3>
+<ul><li>The URL check allows only http and https and rejects URLs with credentials. <b>TBD:</b> whether private or LAN addresses are blocked elsewhere is not shown in this file.</li><li>The empty-<code>parameters</code> bug is fixed (shipped 4:38 AM, live test passed 10:32 AM on 2026-12-07; see MCP passthrough).</li><li>The Qwen SEARCH section does not mention Playwright; whether the model will call it is not guaranteed by the prompt.</li></ul>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="cage">
+<h2>Cage</h2>
+<h3>What it is</h3>
+<p>Cage is Horizon's spoken output. When on, finished answers are handed to the Desktop speaker program.</p>
+
+<h3>How to use it</h3>
+<p>Use the Cage speech row in Tools. The setting is saved as <code>cage_enabled</code> in <code>horizon.json</code> (currently <code>false</code>).</p>
+<h3>Data flow</h3>
+<ol><li>The page calls <code>GET</code> or <code>POST /horizon/cage</code>; the server updates only that one boolean in <code>horizon.json</code>.</li><li>After a finished, non-tool answer on a chat path, Horizon spawns <code>~/.local/bin/alba-omlx-speak --seat horizon</code> and writes the spoken text to its standard input. Tool rounds and empty text are skipped.</li><li>Command cards (/help, /diagram, /image, /video) are not spoken.</li></ol>
+<h3>Key files and settings</h3>
+<ul><li><code>server/src/main.rs</code> (<code>cage_speak</code>, <code>horizon_cage</code>), <code>server/src/chat.rs</code> (<code>plain_for_speech</code>)</li><li><code>static/horizon/cage-toggle.js</code></li><li><code>~/.local/bin/alba-omlx-speak</code></li></ul>
+<h3>Limits</h3>
+<ul><li><b>TBD:</b> how <code>alba-omlx-speak</code> turns the text into audio and what the <code>horizon</code> seat does is owned outside this repository.</li></ul>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="prompts">
+<h2>Prompt system</h2>
+<h3>What it is</h3>
+<p>Two prompt files steer the models: <code>prompts/horizon-system.txt</code> for local Qwen and <code>prompts/grok-system.txt</code> for Grok. Both now include a HORIZON DEV FILE MAP and instructions for the hz__ tools. The olive reply frame is the same Miasma shell on both, with different labels: Qwen shows <code>STUDIO // M1 MAX</code>, Grok shows <code>XAI // CLOUD</code>.</p>
+
+<h3>How to use it</h3>
+<p>Edit the file; the next request uses it. No restart is needed. The Grok file path is <code>backends.xai.system_prompt_file</code> in <code>horizon.json</code>.</p>
+<h3>Data flow</h3>
+<ol><li>Qwen path: the Horizon prompt is inserted as the first system message only when the request has no non-empty system message. Thinking is turned off unless the page explicitly asks for it.</li><li>Grok path: every system message from the page is dropped. Horizon sends <code>grok-system.txt</code> followed by a RUNTIME CAPABILITIES block it builds on that request (slash commands, live media models, picker models). If the Grok prompt is missing or empty Horizon falls back to the Horizon prompt.</li><li><code>GET /horizon/system-prompt</code> returns the current Horizon prompt text.</li><li>Qwen is told to use emojis generously and to put every final answer in the frame as one unbroken HTML line, ending with OPTIONS. Grok is told the same frame and OPTIONS rules, but to speak warm and plain, and is also told about xAI server-side tools, Sources lines, and that hz__ file contents travel through xAI's cloud.</li><li>Fixed 2026-12-07: the Qwen SEARCH section no longer says localweb__search is its only tool. It now names local search and scrape, the hz__ tools and archify__render, and both prompts have a diagram section.</li></ol>
+<h3>Key files and settings</h3>
+<ul><li><code>prompts/horizon-system.txt</code>, <code>prompts/grok-system.txt</code></li><li><code>server/src/main.rs</code> (<code>prompt</code>, <code>xai_prompt</code>), <code>chat.rs</code>, <code>mediactx.rs</code> (<code>CAPS</code>).</li></ul>
+<h3>Limits</h3>
+<ul><li>The RUNTIME CAPABILITIES list is added on the Grok path only.</li><li>The file maps in both prompts are still behind the live tree: they do not name <code>server/src/xresp.rs</code>, <code>ctxmeter.rs</code>, <code>lazytools.rs</code>, <code>newprompt.rs</code>, <code>modelsrv.rs</code>, <code>promptindex.rs</code>, <code>promptpick.rs</code>, <code>workflow.rs</code>, <code>tools/hz-dev-mcp.py</code> or <code>backends.xai.server_tools</code>.</li><li>Adding a slash command to Grok's runtime list means adding an entry to <code>CAPS</code> in <code>mediactx.rs</code> (a rebuild).</li></ul>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="ports">
+<h2>Multi-instance ports</h2>
+<h3>What it is</h3>
+<p>The main instance listens on 127.0.0.1:8091. The port and home folder are read from the environment, so another instance can be started on another port.</p>
+
+<h3>How to use it</h3>
+<p><code>HORIZON_PORT</code> sets the port (default 8091), <code>HORIZON_HOME</code> sets the folder, <code>HORIZON_UPSTREAM</code> sets the Studio address.</p>
+<h3>Data flow</h3>
+<ol><li>The Host and Origin guard uses the instance's own port, so each instance accepts only its own names and port.</li></ol>
+<h3>Key files and settings</h3>
+<ul><li><code>server/src/main.rs</code> (<code>main</code>, <code>handle</code>)</li></ul>
+<h3>Limits</h3>
+<ul><li><b>TBD:</b> 8092 and 8093. No service unit, launcher or setting for them exists in <code>~/horizon</code> or the user systemd folder. They are not documented here until they exist.</li></ul>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="grok">
+<h2>Grok integration</h2>
+<h3>What it is</h3>
+<p>Models whose id starts with <code>xai/</code> are sent to xAI's cloud instead of the Studio. This is the approved route that leaves the LAN. Besides chat, image and video, Grok can now use xAI server-side tools, Horizon's hz__ tools, local web search, and (when the page offers them) Playwright tools. It can also look at images Blake attaches.</p>
+
+<h3>How to use it</h3>
+<p>Pick an <code>xai/grok-&hellip;</code> model in the picker (<code>horizon.json</code> lists grok-4.3, 4.5, 4.6 and 4.7; default grok-4.7). Use <code>/image</code> and <code>/video</code> with it. Server-side tools are toggled by <code>backends.xai.server_tools</code> in <code>horizon.json</code> &mdash; currently <code>web_search</code>, <code>x_search</code> and <code>code_execution</code>. An empty list turns them off; no rebuild is required. Attach an image in the composer when you want Grok to describe or analyse it.</p>
+<h3>Data flow</h3>
+<ol><li>If <code>server_tools</code> is non-empty, Horizon translates the page's chat.completions request in <code>xresp.rs</code> and POSTs it to <code>https://api.x.ai/v1/responses</code> with <code>store: false</code> and <code>stream: false</code> (300 s timeout). The name <code>code_execution</code> is sent as <code>code_interpreter</code>. Horizon's function tools (hz__*, localweb__*, and any others the page listed) are attached on the same request. Attachments of type <code>image_url</code> become <code>input_image</code>.</li><li>xAI's reply is turned back into a chat.completion. Inline <code>[[1]](url)</code> markers are stripped, and any citation URLs become a SOURCES row of links just above OPTIONS, inside the frame.</li><li>Even when the page asked for a stream, the Responses call waits for the finished result and then plays it as one burst (a synthesised SSE). The log line is <code>XRESP ok Ns &hellip;</code>.</li><li>If the Responses call fails or is not HTTP 200, Horizon logs a fallback and retries on <code>/v1/chat/completions</code> (the previous streaming chat path).</li><li>Images: <code>POST /images/generations</code> saved as <code>media/grok-img-&hellip;</code>. Video: <code>POST /videos/generations</code>, then poll <code>GET /videos/&lt;id&gt;</code>, saved as <code>media/grok-vid-&hellip;mp4</code>. The page also has <code>POST /horizon/grok/image</code> and <code>/horizon/grok/video</code>.</li><li>The API key is supplied to system <code>curl</code> in a config file, not on the command line or in the environment.</li></ol>
+<h3>Key files and settings</h3>
+<ul><li><code>server/src/xresp.rs</code>, <code>grok.rs</code>, <code>mediactx.rs</code>, <code>main.rs</code> (<code>xresp_try</code>)</li><li>Key file: <code>~/.horizon/grok.key</code> (folder mode 0700; optional <code>backends.xai.api_key_file</code> override). Its contents are never shown here.</li><li><code>horizon.json</code> <code>backends.xai</code>, including <code>server_tools</code>.</li><li><code>prompts/grok-system.txt</code>, <code>static/horizon/grok-lan-notice.js</code>.</li></ul>
+<h3>Limits</h3>
+<ul><li>The key is never printed, logged (the log redacts <code>Bearer</code> and <code>xai-</code> strings) or sent to the page. A missing key returns a clear 503 error. Grok cannot read the key file through hz__ tools.</li><li>LAN notice: while an <code>xai/</code> model is selected the picker row shows that traffic leaves the LAN, and a one-time dialog explains that Grok chats, /image and /video go to api.x.ai and are billed to the xAI key. The same is true of server-side search and of any file text Grok reads with hz__ tools.</li><li>xAI bills these calls. The Grok prompt says search costs money per use and not to search for stable facts or chit-chat. Exact rates are not recorded in this repository.</li><li>Requests are sent with <code>store: false</code>. That is Horizon's setting; it is not a guarantee about xAI's retention policies.</li><li>Grok cannot delete files, run a general shell, rebuild or restart Horizon.</li><li><b>TBD:</b> there is no separate &ldquo;Desktop offline&rdquo; message when the API cannot be reached (failures come back as a card error, a 502, or a fallback).</li></ul>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="leia">
+<h2>Leia</h2>
+<h3>What it is and what is proven</h3>
+<ul><li><b>What she is.</b> <code>horizon__leia</code> is Horizon's on-demand tool router. The model sees one catalog line per tool; Leia loads one tool's full schema only when it is picked. She is not a file tool or a command tool.</li><li><b>Prompt index (commit 9ca747c).</b> Leia can also enrich a prompt from the prompt index (<code>media/leia/prompt-index.md</code>), described per prompt in <code>horizon.json</code> <code>prompt_descriptions</code>.</li><li><b>Status and timing (commit ebed086).</b> Every Leia action logs <code>us=&lt;microseconds&gt;</code>; <code>GET /horizon/leia/status</code> returns the last action and its time, and the olive status pane shows a Leia row next to the Studio row.</li><li><b>Mandatory router, trim and catalog (commit 1ba74a8).</b> <code>/v1/mcp/execute</code> refuses (HTTP 403) a tool that was not loaded through Leia in the conversation, after the unchanged <code>mcp_allowed_tools</code> check; Leia and <code>localweb__search</code> are exempt. Each refusal logs <code>LEIA REFUSED name=... us=</code>. Qwen gets a trimmed tool list (Leia, the always-on tool and what was loaded) plus catalog lines in the system text; catalog lines are generated from the MCP tool descriptions, and the TOOLS section of <code>horizon-system.txt</code> overrides them (<code>GET /horizon/leia/catalog</code>). Measured live (microseconds): refusal=0 leia load=43 qwen auto catalog=n/a grok shaping=210.</li><li><b>Grok finding (2026-12-07).</b> With the stable <em>trimmed</em> tools array, Grok loaded tools through Leia but never called the loaded tool itself, because it only emits calls to tools in the array. So Grok now gets the page's <em>full</em> tool list (Leia first), byte-identical on every turn, with a routing note in the system text: <code>backends.xai.leia_stable_tools</code> is <code>false</code>. Proven live in four Grok requests in one conversation: Grok called <code>horizon__leia</code>, then <code>hz__list</code> ran through the relay with HTTP 200, a follow-up completed, and the tools array hash was identical on every request (same <code>x-grok-conv-id</code>). Usage (request 1: input 10179, cached 1152, output 376; request 2: input 10661, cached 10112, output 290; request 3: input 12055, cached 10624, output 3990; request 4: input 16065, cached 1152, output 1040) is logged per Grok response as <code>GROK usage input=... cached=... output=... cost_in_usd_ticks=...</code>.</li><li><b>Cage speech toggle.</b> The Cage cut (toggling off stops speech already playing) was confirmed live by Blake at 11:13 PM PT on 2026-12-07.</li></ul>
+<h3>Where to look</h3>
+<ul><li><code>server/src/lazytools.rs</code>, <code>promptindex.rs</code>, <code>leiastat.rs</code>, <code>main.rs</code> (<code>leia_gate</code>, <code>leia_shape_grok</code>)</li><li><code>/horizon/leia/status</code>, <code>/horizon/leia/catalog</code>, <code>horizon.log</code> lines starting <code>LEIA</code> and <code>GROK usage</code></li><li>The redrawn architecture diagram: <a href="/horizon/media/horizon-help-arch.html">Architecture diagram</a></li></ul>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="archify">
+<h2>Archify integration</h2>
+<h3>What it is</h3>
+<p><code>/diagram</code> turns a description into an interactive architecture or sequence diagram rendered locally by the Archify command-line tool. The same tool renders this wiki's architecture diagram. The model can also draw on its own: <code>archify__render</code> is a native Horizon tool (built into the server, no separate MCP process) offered to Qwen and Grok through the normal tool list.</p>
+
+<h3>How to use it</h3>
+<p>Send <code>/diagram &lt;what to draw&gt;</code> with any model. The reply card has an Open link to <code>/horizon/media/archify-&lt;id&gt;.html</code>. This wiki and the help diagram open from <code>/help</code>. Both help pages have a fixed Back to chat link to <code>/admin/chat</code> in the same tab. Plain words do not trigger <code>/diagram</code>, but asking either model for a diagram in plain words lets it call <code>archify__render</code>; the answer ends with an Open diagram link. The tool is on only while <code>archify__render</code> is in <code>mcp_allowed_tools</code>.</p>
+<h3>Data flow</h3>
+<ol><li>The selected model writes a JSON spec. Horizon normalises it, runs <code>archify validate</code>, and if that fails sends the errors back once for a corrected spec.</li><li>Then <code>archify render</code> writes <code>media/archify-&lt;timestamp&gt;.html</code>. Archify runs as a plain subprocess: argument list, no shell, working folder <code>~/horizon</code>, cleared environment, 60 s limit.</li><li><code>/horizon/media/&lt;file&gt;.html</code> and <code>/horizon/help</code> are served with a lockdown policy: <code>default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'</code>.</li><li><code>archify__render</code>: the page lists it from <code>GET /v1/mcp/tools</code> (source <code>native</code>, with <code>parameters</code>) and runs it with <code>POST /v1/mcp/execute</code>. Horizon takes the spec (an object, or JSON text), normalises it with the same rules as <code>/diagram</code>, validates, renders, and returns the link. If Archify rejects the spec, its errors go back to the model as the tool result so it can fix the spec and call again.</li><li>The Back to chat bar on the help diagram is a hand-applied HTML patch. If the diagram is regenerated from its JSON spec, that bar must be re-inserted (style block <code>#hz-back-bar-css</code> before <code>&lt;/head&gt;</code>, and the <code>nav.hz-back-bar</code> immediately after <code>&lt;body&gt;</code>).</li></ol>
+<h3>Key files and settings</h3>
+<ul><li><code>server/src/diagram.rs</code> (<code>/diagram</code>, plus <code>render_tool</code> and <code>tool_def</code> for <code>archify__render</code>)</li><li><code>server/src/main.rs</code> (<code>mcp_tools</code>, <code>mcp_execute</code>)</li><li><code>horizon.json</code> <code>mcp_allowed_tools</code> entry <code>archify__render</code></li><li><code>~/.agents/skills/archify/bin/archify.mjs</code></li><li><code>media/archify-*.html</code>, <code>media/horizon-help-arch.html</code>, <code>media/horizon-help-arch.json</code></li></ul>
+<h3>Limits</h3>
+<ul><li>Description up to 8,000 characters; architecture up to 20 components; sequence 2 to 10 participants and up to 30 messages.</li><li>Everything is rendered on this machine; nothing leaves the LAN except the model call if a Grok model is selected.</li><li>The chat page waits up to 60 s per tool call (<code>TOOL_TIMEOUT_MS</code>, raised from 30 s on 2026-12-07). Archify validate and render each have their own 60 s cap; a normal diagram takes a few seconds.</li></ul>
+<!-- HD79-ARCH BEGIN -->
+<div class="hz-arch-play" id="hd79-arch-play">
+<p><a class="hz-play-btn" href="/horizon/media/horizon-help-arch.html">&#x25B6; Play interactive diagram</a></p>
+<p>Opens the rendered Archify viewer (<code>/horizon/media/horizon-help-arch.html</code>). The viewer has a guided-views bar at the top with <b>&#x25B6; Play story</b>, which steps through three chapters: <i>Bots: agents/ (agent.md)</i>, <i>Chat page: Bot row and bot pill</i> and <i>Models and tools</i>.</p>
+<p><b>Source and generated files:</b> <code>media/horizon-help-arch.json</code> is the editable source of this diagram. <code>media/horizon-help-arch.html</code> (the viewer) and <code>media/archify-horizon-help-arch.md</code> (the markdown export) are generated from it and get overwritten, so make hand edits in the spec. The Archify workflow tab is <b>not built yet</b>.</p>
+</div>
+<h3 id="archify-nodes">Nodes in this diagram</h3>
+<p>Every node in the architecture diagram above, in the order of the spec <code>media/horizon-help-arch.json</code>. Archify's schema has no description field, so these explanations are kept here in the wiki.</p>
+<ul class="hz-arch-nodes">
+<li><b>prompts/</b> <small>(legacy fallback: horizon + grok)</small>: The older prompt files, <code>prompts/horizon-system.txt</code> and <code>prompts/grok-system.txt</code>. They are now the legacy fallback: the server uses them when no bot is chosen, the chosen bot is unknown, or there is no <code>agents/</code> folder. They are kept in place.</li>
+<li><b>horizon.json</b> <small>(models, MCP, Cage)</small>: Horizon's settings file: the default model, the model backends, MCP servers and allowed tools, Cage, and the bot-name settings.</li>
+<li><b>Archify CLI</b> <small>(node archify.mjs)</small>: The Archify command-line tool (<code>node archify.mjs</code>). It checks a JSON diagram spec and renders it to a standalone interactive HTML file. <code>/diagram</code> and the <code>archify__render</code> tool use it, and it renders this architecture diagram.</li>
+<li><b>media/</b> <small>(archify-*.html, grok-*)</small>: The folder of generated files: rendered diagrams (<code>archify-*.html</code>), Grok images and videos, and this wiki (<code>horizon-help.html</code>).</li>
+<li><b>Browser chat page</b> <small>(Bot row, bot pill, Tools)</small>: The chat page Horizon serves at <code>/admin/chat</code>. The olive picker/Tools dropdown has the Bot row for choosing a bot. The input-bar bot pill opens a read-only viewer of the active bot's <code>agent.md</code>.</li>
+<li><b>horizon-server</b> <small>(127.0.0.1:8091, /horizon/agents)</small>: The Rust server. It serves the page, builds each chat request's system prompt (from the chosen bot's <code>agent.md</code>, or from the prompt files), runs tools and MCP calls, and serves <code>GET /horizon/agents</code> and <code>GET /horizon/agents/&lt;slug&gt;</code>.</li>
+<li><b>Studio oMLX</b> <small>(<STUDIO_LAN_IP>:8000, Qwen)</small>: oMLX on Blake's Studio, which serves the local Qwen model. Horizon sends local-model chats and their tool calls there.</li>
+<li><b>SearXNG</b> <small>(localweb MCP search)</small>: The local search service behind the <code>localweb__search</code> tool. It is the one tool that does not have to be loaded through Leia first.</li>
+<li><b>api.x.ai</b> <small>(Grok chat, media, search, code)</small>: xAI's cloud API, used for <code>xai/</code> Grok models and for image and video generation. Traffic to it leaves the LAN.</li>
+<li><b>alba-omlx-speak</b> <small>(Cage, --seat horizon)</small>: The speech program Horizon starts to read replies aloud (Cage). It can be switched on and off from the page.</li>
+<li><b>Playwright MCP</b> <small>(mcp/playwright, Chromium)</small>: A local MCP server that drives a Chromium browser for page checks.</li>
+<li><b>hz-dev MCP</b> <small>(hz__ file tools, hz__git_status)</small>: A local stdio MCP server (<code>tools/hz-dev-mcp.py</code>) that lets the selected model list, read, search and edit files inside <code>~/horizon</code>, compile-check the server, and read the repo state (<code>hz__git_status</code>).</li>
+<li><b>Olive options menu</b> <small>(model popover + Tools strip)</small>: The menu that opens from the model pill. It lists the models and holds the Tools rows, including the Bot row.</li>
+<li><b>Add new model</b> <small>(item in the Tools strip)</small>: An item in the Tools strip for adding a model.</li>
+<li><b>Roadmap page</b> <small>(add-model plan (planned))</small>: <b>Planned, not built.</b> A page describing the add-model plan.</li>
+<li><b>Leia</b> <small>(MCP tool gate)</small>: Horizon's tool gate. On paths where it applies, a tool call is refused until the model has loaded that tool through <code>horizon__leia</code>. It can also load a skill by name.</li>
+<li><b>skills/</b> <small>(skill.md + skill-index.md)</small>: On-demand skill files (<code>skills/&lt;name&gt;/skill.md</code>) listed in <code>media/leia/skill-index.md</code>. While a bot is in use, the skills catalog lists only the skills named in that bot's <code>agent.md</code>.</li>
+<li><b>agents/ (agent.md)</b> <small>(🌅 Horizon, ☁️ Zenith)</small>: One folder per bot, <code>agents/&lt;slug&gt;/agent.md</code>: frontmatter (name, emoji, slug, backend, model, skills, description) and the system prompt as the body. There are two bots, &#x1F305; Horizon (local Qwen) and &#x2601;&#xFE0F; Zenith (xAI Grok). <code>agent.md</code> is now the source of bot behaviour.</li>
+</ul>
+<!-- HD79-ARCH END -->
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="autoreview">
+<h2>Auto-review rule</h2>
+<h3>What it is</h3>
+<p>A standing rule Blake saved for Horizon's assistant (Horizon-Dev) on this Desktop. It lets routine work proceed without a prompt each time and spells out what is off limits.</p>
+
+<h3>How to use it</h3>
+<p>The rule is in the Auto-review settings of Grok Bot, applying to Horizon-Dev. It has been active since the early hours of 2026-12-07.</p>
+<h3>Data flow</h3>
+<ol><li><b>Allowed:</b> back up and edit files inside <code>~/horizon</code> (Rust source, page CSS, HTML and JavaScript, prompts); rebuild and install <code>bin/horizon-server</code>; restart <code>horizon.service</code>; read logs; run status checks; do research and lookups.</li><li><b>Not allowed:</b> deleting files; removing services or uninstalling anything; changing anything outside <code>~/horizon</code>; installing packages from the internet; opening tunnels or posting anything outside the LAN; spending money or using API keys beyond the already-configured api.x.ai calls.</li></ol>
+<h3>Key files and settings</h3>
+<ul><li>Grok Bot settings, Auto-review rules (outside this repository).</li></ul>
+<h3>Limits</h3>
+<ul><li>This page paraphrases the rule; the saved rule text is the authority.</li><li>The hz__ tools follow a tighter subset: they cannot rebuild, restart, delete, or leave <code>~/horizon</code>. A human still has to run the rebuild when Rust changes.</li></ul>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<section id="newprompt">
+<h2>New prompt workflow (retired)</h2>
+<p>Since 2026-12-09 a bot's behaviour lives in <code>agents/&lt;slug&gt;/agent.md</code>, not in a prompt file; see <a href="#hd79-agents">bots as agent.md files</a>. To make a bot, use <a href="#hd81-newbot-agents">the /newbot questionnaire (HD-81)</a>. The old seven-question <code>/newprompt</code> wizard, which wrote <code>prompts/&lt;name&gt;.txt</code> plus picker details in <code>horizon.json</code>, is no longer how bots are made and has no menu entry; its code (<code>server/src/newprompt.rs</code>) is still on disk. <code>prompts/horizon-system.txt</code> and <code>prompts/grok-system.txt</code> stay on disk as the default system prompts.</p>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+<p id="leia-prompt-index"><strong>Leia prompt index (proven live 2026-12-07).</strong> Besides her main job as Horizon's tool router (fetching a tool's full schema by exact name), Leia reads <code>media/leia/prompt-index.md</code>: one entry per prompt, keyed by its exact name (first <code>horizon-system.txt</code>, general chat), with model, a multi-word description, when_to_use, background and a live or archived status. <code>/newprompt</code> sends the new prompt's description, purpose and model to her; she scores live entries by word overlap (no model call, archived entries skipped, same-model entries preferred) and returns a background block that always carries the GROUND RULE and the LAN rule. The wizard saves it as a <code>&lt;BACKGROUND&gt;</code> section, drops answer sentences that only repeat it, normalizes answers to short phrases, flags padded answers with &ldquo;trim?&rdquo; next to the token estimate on the summary card, and adds the new prompt to the index. If the index is missing, the wizard falls back to the fixed template. Test hook: <code>POST /horizon/leia</code> with <code>{"name": ...}</code> or <code>{"prompt": ...}</code>. Live test: a description of &ldquo;general chat test&rdquo; matched <code>horizon-system.txt</code>, the saved body kept one copy of each rule, and an over-cap save was still refused with 413.</p>
+</section>
+
+<section id="parallel-tools">
+<h2>Parallel tool calls and sub-agents (architecture reference)</h2>
+<p><b>Note:</b> Documented from code analysis on 2026-12-07; not yet live-tested as a feature. The horizon agent tool is planned, not built.</p>
+<h3>Grok (cloud)</h3>
+<p>Grok can ask for several tool calls in one reply. Calls that don't depend on each other run side by side; a call that needs an earlier result waits for it, so dependent calls chain. Each result comes back to Grok as its own tool result before it writes the answer.</p>
+<h3>Qwen (local)</h3>
+<p>Qwen runs on one GPU through oMLX on the Studio, so parallel sub-agents are expected to take turns on that GPU. They would save context tokens in the main chat, but not wall-clock time. This is expected, not measured.</p>
+<h3>What already exists</h3>
+<p>Horizon's server already runs the OpenAI-style tool-call loop that makes this possible. In <code>server/src/main.rs</code> the loop lives in <code>fn mcp_execute</code> (line 1394): when the model returns <code>tool_calls</code>, a <code>horizon__leia</code> call is answered in process (<code>lazytools::lookup_gated</code>, line 1412), and every other call goes to <code>/v1/mcp/execute</code>; each result goes back to the model as a tool message and the loop repeats until it answers. On the Qwen path, <code>lazytools::trim</code> (line 1183) keeps Leia, <code>localweb__search</code> and already-loaded tools (the always-on list is <code>ALWAYS</code> in <code>server/src/lazytools.rs</code>, line 10). Leia here is the tool router that fetches a tool's full schema on demand.</p>
+<h3>Planned: a horizon agent tool</h3>
+<p>A built-in tool, working name &ldquo;horizon agent&rdquo; (name to be decided), would take a prompt name (for example <code>horizon-system.txt</code>) plus a task, and run a separate Studio call with that prompt as the system prompt. Only the answer would come back to the main chat, as a tool result, so full prompts are not stacked into its context. The prompt index (<code>media/leia/prompt-index.md</code>) could choose which prompt to use.</p>
+</section>
+<section id="tbd">
+<h2>What is still TBD</h2>
+<ul>
+<li>Ports 8092 and 8093: no instance, unit or setting exists yet.</li>
+<li>The search backend behind <code>localweb</code> (described as SearXNG on the Studio) is outside this repository.</li>
+<li>Whether the Playwright server blocks private or LAN addresses (its URL check covers scheme and credentials only).</li>
+<li>Exact xAI per-use prices for chat, <code>web_search</code>, <code>x_search</code>, <code>code_execution</code>, image and video (this repo only records that they are billed, and that the Grok prompt says search costs money per use).</li>
+<li>How <code>alba-omlx-speak</code> produces audio and what the <code>horizon</code> seat does.</li>
+<li>A dedicated message for the Desktop being offline when Grok is selected.</li>
+<li>Whether the current default Qwen model accepts image attachments (the page offers Upload image only when the model reports vision support).</li>
+</ul>
+<p>Moved out of TBD because they are now documented in the sections above: Grok's tools and privacy (Grok is no longer tool-less); the hz__ tool set and its sandbox; xAI Responses, server-side tools, the SOURCES row, non-streaming replies and the chat-completions fallback; <code>frame_only</code> (unframed short replies are released, not blanked); the raised picker row, typing line and hidden composer toolbar; Back to chat bars on the help pages.</p>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+
+<footer>
+<p>Last generated: <span class="mono">2026-12-09 01:13 PST (America/Los_Angeles)</span></p>
+<p>Refreshed on 2026-12-09 against the live tree at commit <code>4528be9</code> (HD-69): the <code>/help</code> card now reads its Open links from <code>media/help-links.json</code> (wiki, architecture diagram, repository), <code>hz__git_status</code> is documented in the quick reference and the hz__ section, <code>/newprompt</code> is listed, and the Prompt system section reflects the 2026-12-07 prompt fixes. Uncommitted work sits in <code>server/src/chat.rs</code>, <code>main.rs</code>, <code>mediactx.rs</code> and several <code>tools/hd-*.sh</code> scripts; it is not described here until it is committed and verified.</p>
+<p>Written from the live code and settings in <code>~/horizon</code> (prompts, <code>horizon.json</code>, <code>server/src</code>, <code>tools/hz-dev-mcp.py</code>, the chat page CSS). Where those run out, this page says TBD.</p>
+</footer>
+
+<section id="hd70-skills">
+<h2>Skills: bots Leia loads on demand (HD-70)</h2>
+<p>Documents only what passed the live checks on this build.</p>
+<h3>horizon.json structure</h3>
+<p>Top-level keys (names only; values and the key file are never shown):</p>
+<ul><li><code>context_meter</code>: context meter thresholds on the model pill (yellow, red, context size in tokens)</li><li><code>mcp_passthrough</code>: MCP passthrough on or off (/v1/mcp/execute answers 403 when off)</li><li><code>mcp_allowed_tools</code>: MCP tool allowlist; Leia (horizon__leia) must be on it for her router, catalog and skill mode</li><li><code>default_model</code>: local chat model id (the Qwen default)</li><li><code>cage_enabled</code>: Cage speaking replies on the desktop speakers, on or off</li><li><code>mcp_local_servers</code>: local stdio MCP servers Horizon starts itself (for example the Playwright server)</li><li><code>backends</code>: remote backends; backends.xai is Grok</li><li><code>prompt_descriptions</code>: one-line description per prompt file, shown in the prompt picker</li><li><code>prompt_body_caps</code>: per-model cap on prompt body size (context_tokens, fraction, max_tokens)</li><li><code>prompt_models</code>: which model each prompt file is meant for</li></ul>
+<p><code>backends.xai</code> keys: leia_stable_tools, label, base_url, models, api_key_file, system_prompt_file, default_model, image_model, video_model, video_resolution, video_duration, server_tools. <code>backends.xai.leia_stable_tools</code> picks the Grok tool-array mode, and <code>system_prompt_file</code> names the Grok default prompt.</p>
+<p>No skills keys were added to horizon.json. Skills are read from fixed paths: <code>skills/</code> and <code>media/leia/skill-index.md</code>.</p>
+<h3>Leia's third mode: horizon__leia {skill}</h3>
+<p>horizon__leia (Leia) is Horizon's on-demand tool router: Qwen sees a one-line catalog of tools, and Leia fetches a tool's full schema only when that tool is picked. She is not a file tool or a command tool. She has three modes:</p>
+<ul><li><code>{"name": "&lt;tool&gt;"}</code>: load one tool's schema (unchanged).</li>
+<li><code>{"prompt": "&lt;description&gt;"}</code>: prompt-index match for the /newprompt wizard (unchanged).</li>
+<li><code>{"skill": "&lt;name&gt;"}</code>: returns <code>skills/&lt;name&gt;/skill.md</code> byte for byte as the tool result, and logs <code>LEIA SKILL &lt;name&gt; bytes=… fnv=…</code>. The load is recorded in the conversation's Leia set as <code>skill:&lt;name&gt;</code>.</li></ul>
+<p>Each request that carries tools gets a SKILLS block appended to the system text, one line per skill from the index (Qwen logs <code>LEIA skills catalog lines=N</code>). Grok gets the same block, and the text is the same on every turn, so xAI's prompt cache keeps working. Leia's schema now has an optional <code>skill</code> parameter, and the Grok tools array stays byte-identical across turns. You can test her directly with <code>POST /horizon/leia {"skill": "&lt;name&gt;"}</code> or <code>POST /v1/mcp/execute</code>.</p>
+<h3>Files the migration created</h3>
+<ul><li><code>skills/&lt;name&gt;/skill.md</code>: one folder per bot, and the folder name is the menu name (kebab-case). Line 1 is the menu entry: one emoji, the name, then a one-line description, for example <code>🛰️ horizon-console — Horizon house rules: answer frame, formatting, search discipline, OPTIONS close, code, diagrams and the dev file map</code>. The rest of the file is the skill body.</li>
+<li><code>skills/horizon-console/skill.md</code>: the first skill, copied from the general-purpose lines of <code>prompts/horizon-system.txt</code>, leaving out the model-tied lines. The original prompts are untouched, and <code>horizon-system.txt</code> and <code>grok-system.txt</code> stay the live defaults.</li>
+<li><code>media/leia/skill-index.md</code>: one line per skill, <code>- name | emoji | description | path</code>. Leia's skill mode only loads names listed here at <code>skills/&lt;name&gt;/skill.md</code>. Current lines:<ul><li><code>horizon-console | 🛰️ | Horizon house rules: answer frame, formatting, search discipline, OPTIONS close, code, diagrams and the dev file map | skills/horizon-console/skill.md</code></li></ul></li>
+<li><code>server/src/skills.rs</code>: the skill mode, the catalog, and create and delete.</li></ul>
+<h3>Create bot and delete bot</h3>
+<p>Olive menu: the old <i>create new prompt</i> entry is now <b>create new bot</b> (sends <code>/newbot</code>), with a new <b>delete bot</b> entry beside it (sends <code>/deletebot</code>), in <code>rendered/chat.html</code>. The /newprompt code is still on disk; only its menu entry was replaced.</p>
+<p><b>Create:</b> <code>/newbot</code> is now a short questionnaire run by the local model; see <a href="#hd71-bots">Bots: create, delete and the questionnaire (HD-71)</a>. The one-line form <code>/newbot name | emoji | description | instructions</code> still works.</p>
+<p><b>Delete:</b> <code>/deletebot</code> lists the bots. <code>/deletebot name</code> asks you to confirm, and <code>/deletebot name confirm</code> deletes it. Before deleting, it backs up the folder and the index to <code>backups/skills/&lt;name&gt;-&lt;UTC stamp&gt;/</code> and checks the backup. Afterwards it checks that the folder and the index line are both gone, and restores from the backup on any mismatch. It refuses anything that is not a plain folder in <code>skills/</code>, and it never touches <code>prompts/</code>, <code>horizon-system.txt</code> or <code>grok-system.txt</code>. The HTTP version is <code>POST /horizon/skills/delete {name}</code>.</p>
+<p>Live check on this build: a throwaway bot was created, loaded through Leia, and deleted, with its backup at <code>backups/skills/hd70-throwaway-20261209-220251Z</code>. The index was clean afterwards, prompts/ was unchanged, and horizon-console still loaded with a matching sha256.</p>
+</section>
+
+<section id="hd82-leia-skills"><h2>Seven more Leia skills (HD-82)</h2><p>Live since 2026-12-10 02:57 PT. Added seven skill files under <code>skills/&lt;name&gt;/skill.md</code> and seven lines in <code>media/leia/skill-index.md</code> (backup <code>.bak.20261210-025722-hd82-promote</code>). Data files only: no rebuild, no restart, no config, page or agent change.</p><ul><li><code>rag-lookup</code>: — Answers from Blake's Second Brain RAG store with sources, using the three RAG read tools only</li><li><code>web-research</code>: — Sourced web research: localweb search, then scrape, then Playwright for pages that need JavaScript</li><li><code>safe-file-edit</code>: — Safe edits inside ~/horizon with the hz tools: intent, validate, backup, edit, read-back, check</li><li><code>diagram-builder</code>: — Turns a description into an Archify spec and renders it with archify__render</li><li><code>page-check</code>: — Read-only audit of a web page or Horizon screen with a screenshot and page metadata</li><li><code>horizon-help-wiki</code>: — Answers what Horizon is or can do from the help wiki and its Archify spec, never from memory</li><li><code>leia-router-map</code>: — NOT YET ACTIVE: placeholder for Leia's routing index, waiting on the Archify workflow tab</li></ul><p><code>leia-router-map</code> is a placeholder and is not active yet; it waits on the Archify workflow tab.</p><p>Live check on this build: each file read back with a matching sha256, <code>GET /horizon/skills</code> lists all seven, and <code>POST /horizon/leia {"skill": "&lt;name&gt;"}</code> returns each file as on disk.</p><h3 id="hd94-skill-files">What a skill.md file is</h3><p>A <code>skills/&lt;name&gt;/skill.md</code> file is a plain markdown definition that tells Qwen when and how to use one capability. Line 1 is the menu entry (<code>emoji name — description</code>) shown in the one-line SKILLS catalog built from <code>media/leia/skill-index.md</code>; the rest is the step-by-step instructions. When a request fits, Qwen calls Leia (<code>horizon__leia {"skill": "&lt;name&gt;"}</code>), Leia returns the file byte for byte, and Qwen follows it.</p><p><b>skill.md vs agent.md:</b> a skill is a capability, an agent is a bot. <code>agents/&lt;slug&gt;/agent.md</code> holds the bot's name, emoji, backend, model, a <code>skills: [...]</code> list and its system prompt. That list decides which skills appear in the catalog while the bot is selected. As of 2026-12-10 03:06 PT, Horizon and Zenith both list horizon-console plus the seven skills below (backups <code>agents/*/agent.md.bak.20261210-030625-hd94-agentskills</code>), checked live through <code>GET /horizon/agents</code>.</p><table><tr><th>Skill</th><th>What it does</th></tr><tr><td>📚 rag-lookup</td><td>Answers from your Second Brain notes and quotes the passages it used. Uses only the three RAG read tools (stats, list collections, query), never the write tools.</td></tr><tr><td>🔎 web-research</td><td>Finds current outside information. Searches first, reads the best 2 or 3 pages, uses the browser tool only if a page won't read, and ends with a sources line.</td></tr><tr><td>🛠️ safe-file-edit</td><td>Careful edits inside <code>~/horizon</code> with the hz tools: status, read, edit (which makes a backup), read back, then checks, and says whether a rebuild or reload is needed.</td></tr><tr><td>🗺️ diagram-builder</td><td>Turns a description into an Archify diagram: writes the spec, checks it, draws it, and retries at most twice.</td></tr><tr><td>📸 page-check</td><td>Read-only visual check of a web page or Horizon screen: screenshot, compare expected with seen (Miasma colours included), pass or fail report. Fixes go to safe-file-edit.</td></tr><tr><td>📖 horizon-help-wiki</td><td>Answers how-Horizon-works questions by reading this wiki, names the section used, and marks anything not in the wiki as unconfirmed.</td></tr><tr><td>🧭 leia-router-map</td><td>Placeholder, not active yet. It only lists the other skills.</td></tr></table><p><b>Testing a skill:</b> <code>curl -s -X POST http://127.0.0.1:8091/horizon/leia -H 'Content-Type: application/json' -d '{"skill":"rag-lookup"}'</code> must return the file as on disk. Then select the Horizon bot and ask something the skill covers, for example "What do my Second Brain notes say about Cage?" for rag-lookup. Test on live port 8091; sandbox skill loading is a known sandbox-only bug.</p>
+</section>
+<section id="hd96-new-bots"><h2>Librarian, Scout and a parked Studio (HD-96)</h2><p>Live since 2026-12-10 03:25 PT (tag <code>20261210-032514-hd96</code>). Two new agent bots in <code>agents/</code>, both local Qwen (<code>Qwen4-35B-A3B-oQ4e-mtp</code>). Each agent.md body is a <code>&lt;ROLE&gt;</code> block followed by a copy of the Horizon bot's prompt body, so the frame, formatting and search rules match Horizon.</p><table><tr><th>Bot</th><th>Skills</th><th>What it is for</th></tr><tr><td>📚 Librarian</td><td>rag-lookup, horizon-help-wiki</td><td>Answers only from the Second Brain RAG store (read tools only) and this wiki, with a Sources line; never the web. The Obsidian vault and session summaries are not connected to any tool yet.</td></tr><tr><td>🔎 Scout</td><td>web-research, page-check</td><td>Sourced web research through the localweb search passthrough, with citations.</td></tr><tr><td>🎨 Studio (parked)</td><td>diagram-builder, media-gen</td><td>Saved at <code>agents-pending/studio/agent.md</code>, outside <code>agents/</code>, so the server never loads it. Enable by moving it to <code>agents/studio/</code> once the media-gen skill is live.</td></tr></table><p>Live check on this build: <code>GET /horizon/agents</code> lists librarian and scout with exactly these skills and backend local, <code>GET /horizon/agents/&lt;slug&gt;</code> returns each body starting with the ROLE block, and studio is absent. Not yet proven: a chat turn with each bot selected (skill narrowing in a real reply).</p></section>
+<section id="hd95-more-skills"><h2>Six more Leia skills and a real router map (HD-95)</h2><p>Live since 2026-12-10 03:29 PT. Added six skill files under <code>skills/&lt;name&gt;/skill.md</code> with six lines in <code>media/leia/skill-index.md</code>, rewrote <code>skills/leia-router-map/skill.md</code> and its index line, and added the six names to the <code>skills: [...]</code> line of <code>agents/horizon/agent.md</code> and <code>agents/zenith/agent.md</code>, so both bots now list 14 skills. Data files only: no rebuild, no restart. Backups end in <code>.bak.20261210-032939-hd95</code>.</p><table><tr><th>Skill</th><th>What it does</th></tr><tr><td>📝 <code>wiki-update</code></td><td>Writes a change that already passed its live checks into this wiki with hz__replace: reads <code>prompts/horizon-docs-rules.txt</code>, backs up, reads back and checks the served page. Never documents unproven behaviour.</td></tr><tr><td>🌿 <code>repo-status</code></td><td>Read-only repo report from <code>hz__git_status</code> (branch, changes, last commit, ahead/behind <code>forgejo/main</code> on local refs) and <code>hz__status</code>; explains the Forgejo push flow from the wiki and the <code>tools/hz-postcheck.sh</code> header.</td></tr><tr><td>🎨 <code>media-gen</code></td><td>Explains Grok <code>/image</code> and <code>/video</code>: chat routes them only with Zenith or an <code>xai/</code> model selected, gives the exact line, defaults, file names and that prompts go to xAI's cloud.</td></tr><tr><td>🤖 <code>bot-manager</code></td><td>Guides <code>/newbot</code> (idea, 2 to 4 questions, preview, yes) and <code>/deletebot name confirm</code>, with the reserved names and refusal rules from the server code. It never imitates the commands with file edits.</td></tr><tr><td>🩺 <code>health-check</code></td><td>Read-only diagnostics: <code>hz__status</code>, <code>horizon.log</code>, <code>/horizon/leia/status</code>, the status-light check on <code>/v1/models</code>, skills and bots. Treats <code>/health</code> as the stub it is.</td></tr><tr><td>🔊 <code>cage-voice</code></td><td>Explains when Horizon speaks through Cage, reads <code>cage_enabled</code> and the newest Cage log line, and sends Blake to the Tools Cage row to switch, because a hand edit of horizon.json does not change the running server.</td></tr><tr><td>🧭 <code>leia-router-map</code></td><td>Now a real routing table: request type to skill for all 13 non-console skills, plus tie-breakers when two fit.</td></tr></table><p><code>leia-router-map</code> is no longer a placeholder: the notes above that call it one (HD-82, HD-94) are out of date. Its table is written by hand from the skill files; the Archify-derived routing map is still planned.</p><p><b>Live check on this build:</b> each file read back with a matching sha256, <code>GET /horizon/skills</code> lists all 13 non-console skills, <code>POST /horizon/leia {"skill": "&lt;name&gt;"}</code> returns each of the seven files as on disk, and <code>GET /horizon/agents</code> and <code>GET /horizon/agents/&lt;slug&gt;</code> return the 14-name list for Horizon and Zenith.</p><p><b>Testing a skill:</b> <code>curl -s -X POST http://127.0.0.1:8091/horizon/leia -H 'Content-Type: application/json' -d '{"skill":"repo-status"}'</code> must return the file as on disk. Then pick a bot and ask something the skill covers, for example "what is the repo status?" (repo-status) or "is Cage on?" (cage-voice).</p><p><b>Unconfirmed:</b> the checks above prove the files are listed and served, not that a model follows them; no real chat has run with these six skills yet. health-check reading raw JSON endpoints through <code>playwright__scrape_url</code> is untested. The bot-manager skill follows the server code (bots saved as <code>agents/&lt;slug&gt;/agent.md</code>), which is newer than the HD-71 section below.</p></section>
+<section id="hd97-studio-live"><h3>Studio bot is live (HD-97)</h3>
+<p>On 2026-12-10 03:47 the Studio bot (🎨, Grok <code>grok-4.20-non-reasoning</code> on the xai backend, skills <code>diagram-builder</code> and <code>media-gen</code>) moved from <code>agents-pending/studio/</code> to <code>agents/studio/</code>. Proven live: <code>/horizon/agents</code> lists it and <code>/horizon/agents/studio</code> answers 200. Grok image test through <code>/horizon/grok/image</code>: passed. Images and video are made in xAI's cloud.</p>
+</section>
+<section id="hd71-bots">
+<h2>Bots: create, delete and the questionnaire (HD-71)</h2>
+<p>Documents only what passed the live checks on this build.</p>
+<h3>Skill mode</h3>
+<p>A bot is a skill: <code>skills/&lt;name&gt;/skill.md</code> plus one line in <code>media/leia/skill-index.md</code> (<code>- name | emoji | description | path</code>). Line 1 of skill.md is the menu entry (<code>emoji name — description</code>), and the rest is the body. Every tool-carrying request lists the bots in a SKILLS block, and Leia (<code>horizon__leia</code>) loads one with <code>{"skill": "&lt;name&gt;"}</code>, returning skill.md byte for byte. The originals in <code>prompts/</code> are never read or written by bot management, and <code>horizon-system.txt</code> and <code>grok-system.txt</code> stay the live defaults.</p>
+<h3>Create new bot: the questionnaire</h3>
+<p>The olive menu entry <b>Create new bot</b> sends <code>/newbot</code>. The steps:</p>
+<ol>
+<li>The first question is always: <i>Explain your general idea about what you want to do with this bot.</i></li>
+<li>The local model (the <code>default_model</code> in horizon.json, the Qwen default, through the same upstream as chat, with thinking off) then asks 2 to 4 follow-up questions, one at a time. Each one builds on your idea and your earlier answers. The server keeps no session state: it replays the conversation each turn, and the cards carry the questions and the draft in hidden comments.</li>
+<li>From your answers, the model writes the bot body and picks the <b>name</b> and the <b>emoji</b>. You are never asked for either. The name is cleaned to kebab-case (lowercase letters, digits and single hyphens, at most 40 characters). It is made unique with <code>-2</code>, <code>-3</code> and so on, and it can never be <code>horizon-system</code> or <code>grok-system</code>.</li>
+<li>A preview card shows the name, the emoji, the description line, the menu line and a body summary. Nothing is saved until you type <b>yes</b> or <b>save</b>. Anything else shows the preview again with <i>Not saved yet</i>.</li>
+<li><b>cancel</b> stops the questionnaire at any step, and nothing is saved.</li>
+<li>If the local model fails or answers badly (twice), a retry card appears: send any message to try again.</li>
+</ol>
+<p>The one-line form still works and skips the questions: <code>/newbot name | emoji | description | instructions</code>.</p>
+<p>Saving writes skill.md, backs up the index, appends the index line, checks that Leia loads the new bot with a matching hash, and undoes everything if a check fails. The log shows <code>SKILLS model call status=…</code> for each model call and <code>SKILLS chat newbot preview name=… source=model</code> for the preview.</p>
+<h3>Delete bot</h3>
+<p>The olive menu entry <b>Delete bot</b> sends <code>/deletebot</code>, which lists the bots. <code>/deletebot name</code> asks you to confirm, and <code>/deletebot name confirm</code> deletes. Before deleting, it copies the folder and the index into <code>backups/skills/&lt;name&gt;-&lt;UTC stamp&gt;/</code> and checks the copy. Afterwards it checks that the folder and the index line are gone, and restores the backup on any mismatch.</p>
+<h3>Refusals</h3>
+<ul>
+<li>Names that are not kebab-case, contain <code>.</code> or <code>/</code>, or are <code>horizon-system</code> or <code>grok-system</code>.</li>
+<li>Anything outside <code>skills/</code>, symlinks, and names that already exist (on create).</li>
+<li>Bodies over 64 KB, descriptions over 160 characters or containing <code>|</code> or <code>—</code> (the model's description is cleaned first), and emoji fields that are not a single emoji.</li>
+<li><code>prompts/</code>, <code>horizon-system.txt</code> and <code>grok-system.txt</code> are never touched.</li>
+</ul>
+<h3>Live check on this build</h3>
+<p>The questionnaire ran against the live server. The model asked:</p><ol><li>Does the gear checklist need to pack for specific trail conditions like rain, snow, or elevation?</li><li>Should the bot prioritize popular Seattle-area trails or seek out lesser-known ones with fewer crowds?</li><li>Should the gear checklist vary by season—treating summer day hikes differently from winter snow or shoulder-mud trips?</li><li>Should the checklist include dog-specific gear like booties, water bowl, and tick prevention for Washington forests?</li></ol>
+<p>It derived <code>weekend-seattle-hike-planner</code> 🥾 (<i>Plans weekend day hikes near Seattle: trail picks, weather notes, and a gear checklist.</i>). That bot was saved on <b>yes</b>, loaded through Leia, and deleted, with its backup at <code>backups/skills/weekend-seattle-hike-planner-20261209-223244Z</code>. A one-line check bot was created and deleted, with its backup at <code>backups/skills/hd71-check-20261209-223218Z</code>. Cancel was tested at the first question, and prompts/ and horizon-console were unchanged.</p>
+</section>
+
+<section id="forgejo-boot-race">
+<h2>Forgejo boot race (fixed 2026-12-10)</h2>
+<p>Horizon's Forgejo (user unit <code>horizon-forgejo</code>, http://<DESKTOP_LAN_IP>:3300) binds only to the Desktop's LAN address. On boot it started about four seconds before DHCP assigned <DESKTOP_LAN_IP>, logged <code>bind: cannot assign requested address</code> to <code>forgejo/log/forgejo.log</code>, and kept running without a listener, so systemd showed it active while port 3300 was dead.</p>
+<p>Fix: the unit now has <code>ExecStartPre</code> that waits until <DESKTOP_LAN_IP> is on an interface (with <code>TimeoutStartSec=90</code>) before Forgejo starts. Verified live 2026-12-10: service active, port 3300 listening, login page returns 200. Forgejo's own errors are in <code>forgejo/log/forgejo.log</code>, not the journal.</p>
+</section>
+<section id="hd-storage"><h2>Storage and file layout</h2><p>Generated from the live tree on 2026-12-10 03:02 PT; counts are what was on disk at that moment.</p><h3>horizon.json</h3><p>Top-level keys (names and meanings only; values and key files are never shown):</p><ul><li><code>bot_names</code> (object): meaning not documented yet.</li><li><code>context_meter</code> (object): context meter thresholds on the model pill (yellow, red, context size in tokens); it only colours the pill and trims nothing.</li><li><code>mcp_passthrough</code> (on/off): MCP passthrough on or off (/v1/mcp/execute answers 403 when off).</li><li><code>mcp_allowed_tools</code> (list): MCP tool allowlist; Leia (horizon__leia) must be on it.</li><li><code>default_model</code> (text): local chat model id (the Qwen default).</li><li><code>cage_enabled</code> (on/off): Cage speaking replies on the desktop speakers, on or off.</li><li><code>mcp_local_servers</code> (object): local stdio MCP servers Horizon starts itself (for example Playwright).</li><li><code>backends</code> (object): remote backends; backends.xai is Grok. Sub-keys: <code>xai</code></li><li><code>prompt_descriptions</code> (object): one-line description per prompt file, for the prompt picker.</li><li><code>prompt_body_caps</code> (object): per-model cap on prompt body size.</li><li><code>prompt_models</code> (object): which model each prompt file is meant for.</li></ul><h3>Approval cards and promote chains</h3><p>Approval cards are not stored in Horizon: they are Grok Bot cards on Blake's screen, one to copy a script onto the Desktop and one to run it. What lands on disk is the script in <code>tools/</code>, its log <code>tools/&lt;job&gt;-&lt;tag&gt;.log</code> (when the script writes one), and a <code>.bak.&lt;tag&gt;</code> copy next to every file it edits, where the tag is <code>YYYYMMDD-HHMMSS-&lt;job&gt;</code>. Each script runs intent, validate, backup, act, double-verify, and restores from its backups on a mismatch. On disk now: 44 scripts and 19 logs in <code>tools/</code>, and 413 <code>.bak.</code> files across the tree.</p><h3>Folders in ~/horizon</h3><ul><li><code>agents/</code> (3 files): one folder per bot with its agent.md</li><li><code>backups/</code> (10 files): backups made by Horizon itself (for example deleted bots under backups/skills/)</li><li><code>bin/</code> (40 files): the built server binary horizon-server that the service runs</li><li><code>cage-hook-patch/</code> (3 files): not described yet</li><li><code>forgejo/</code> (165 files): local Forgejo customisation files</li><li><code>forgejo-run/</code> (9 files): not described yet</li><li><code>icon/</code> (1 files): not described yet</li><li><code>mcp/</code> (5 files): not described yet</li><li><code>media/</code> (142 files): served documents: this wiki, the Archify diagram page, Leia&#x27;s indexes under media/leia/</li><li><code>prompts/</code> (44 files): prompt files; horizon-system.txt and grok-system.txt are the defaults, read on every request</li><li><code>rendered/</code> (47 files): the chat page HTML (chat.html)</li><li><code>server/</code> (123 files): Rust source (Cargo project); main code in src/main.rs plus modules such as agents.rs, skills.rs, chat handling</li><li><code>server.git-nested.bak.20261207-185208/</code> (18 files): not described yet</li><li><code>skills/</code> (8 files): one folder per skill with its skill.md</li><li><code>static/</code> (130 files): page assets: CSS (Miasma theme), JS such as horizon/hz-chat-ux.js</li><li><code>tests/</code> (1 files): not described yet</li><li><code>tools/</code> (202 files): promote and check scripts copied from the sandbox, plus their run logs</li></ul><p>Top-level files: <code>ROADMAP.md</code>, <code>first-launch.png</code>, <code>frame-test.png</code>, <code>horizon.json</code>, <code>horizon.json.bak-6pm</code>, <code>horizon.json.captest-20261207-173603.done</code>, <code>horizon.json.captest-20261207-213201.done</code>, <code>horizon.log</code>, <code>hz-full-texture.png</code>, <code>launch.sh</code>, <code>send-test.png</code>.</p><p>The server runs as the user service <code>horizon.service</code> (unit file present) on 127.0.0.1:8091; its log is <code>horizon.log</code>.</p><h3>Sandbox and live</h3><p>Changes are built and tested first in a sandbox copy on the Grok Bot computer (<code>/workspace/horizon-dev</code>, port 8092), which cannot reach this Desktop. Proven changes come over as one promote script per job into <code>tools/</code> and run here against the live files. The sandbox is never served to the LAN.</p><h3>Git and Forgejo</h3><p>~/horizon is a git repo; remotes: forgejo. Last commit eb7dc86 2026-12-09 14:32:46 -0800. Tracked in git: 0 files under <code>agents/</code> and 1 under <code>skills/</code>; 8 uncommitted changes in those two folders. Forgejo holds the same paths as this tree: <code>agents/&lt;slug&gt;/agent.md</code> and <code>skills/&lt;name&gt;/skill.md</code>.</p><p>Bots on disk: <code>README.md</code>, <code>horizon</code>, <code>zenith</code>. Skills on disk: <code>diagram-builder</code>, <code>horizon-console</code>, <code>horizon-help-wiki</code>, <code>leia-router-map</code>, <code>page-check</code>, <code>rag-lookup</code>, <code>safe-file-edit</code>, <code>web-research</code>.</p></section>
+</main>
+<section id="hd72-combo"><h2>Bot names, fonts, iPad, admin (HD-72)</h2><ul><li>Answer frames show the bot name instead of the fixed prompt label: Grok is ☁️ Zenith (live: seen in a real Grok reply in the sandbox, inside span.hz-bot), Horizon is 🌅 Horizon (Qwen label served and unit-tested; a real Qwen reply was not available to test). Other bots show their emoji plus name. Names come from <code>bot_names</code> in horizon.json; <code>GET /horizon/prompts</code> returns them as <code>names</code>.</li><li>The chat input shows the active bot next to the model name, and clicking 🌅 Horizon or ☁️ Zenith switches the model for the next message. Tested in headless Chromium at desktop and iPad sizes on the sandbox copy of this page; Desktop page checked by fetch.</li><li>Page text is 5 percent larger: root font size 105% in horizon-theme.css.</li><li>iPad: viewport is <code>width=device-width, initial-scale=1, viewport-fit=cover</code> and text-size-adjust is 100%.</li><li>Each answer frame has a small <b>admin</b> link that opens Studio oMLX admin (http://<STUDIO_LAN_IP>:8000/admin) in an overlay with a Back to Horizon button. Tested in headless Chromium at desktop and iPad sizes on the sandbox copy of this page; Desktop page checked by fetch.</li></ul></section>
+<section id="hd79-agents">
+<h2>Bots from agent.md: the Bot row and the prompt viewer (HD-79)</h2>
+<p class="hz-hd79-status"><b>LIVE on the Desktop since 20261209-200616 (promoted by hd80_promote.py after every live check passed).</b></p>
+<h3>What it is</h3>
+<p>Each bot is a folder <code>agents/&lt;slug&gt;/agent.md</code>. Its frontmatter gives <code>name</code>, <code>emoji</code>, <code>slug</code>, <code>backend</code> (<code>local</code> or <code>xai</code>), <code>model</code>, <code>skills</code> and <code>description</code>; the text below the closing <code>---</code> is the bot's system prompt. There are two emoji bots: &#x1F305; Horizon (local, <code>Qwen4-35B-A3B-oQ4e-mtp</code>, prompt copied from <code>prompts/horizon-system.txt</code>) and &#x2601;&#xFE0F; Zenith (xai, <code>grok-4.7</code>, prompt copied from <code>prompts/grok-system.txt</code>).</p>
+<p><b>agent.md + skill.md:</b> <code>agent.md</code> is now the source of a bot's behaviour. Skills stay separate files, <code>skills/&lt;name&gt;/skill.md</code>, listed in <code>media/leia/skill-index.md</code>, and a bot refers to them by name in its <code>skills: [...]</code> list. Both bots list <code>horizon-console</code>. While a bot is in use, the SKILLS catalog lists only that bot's skills. The prompt files in <code>prompts/</code> and the <code>bot_names</code>, <code>prompt_models</code> and <code>prompt_emojis</code> settings stay in place as the legacy fallback.</p>
+<h3>Bot row (olive picker/Tools dropdown)</h3>
+<p>Open the model picker. In Tools, the first row is now <b>Bot</b> (it replaces the old Prompt row). Click it to see each bot with its emoji, name and a short description; the current one has a &#x25B8;. One click picks the bot <em>and</em> its model, and the input pill changes to match. Clicking a bot name in a reply frame does the same. The last item, <b>Advanced: prompt file&hellip;</b>, opens the old prompt-file picker; choosing a file there sets that file for the window and drops the bot choice. Choices are per window and apply from your next message.</p>
+<h3>Input-bar prompt viewer</h3>
+<p>Clicking the bot icon and label in the input-bar pill (next to the model name) opens a read-only viewer of that bot's <code>agent.md</code>. It shows the emoji and name, the bot file, backend, model and skills, and the full prompt body in JetBrains Mono, in Miasma colours (charcoal, bone text, olive square 2px border). <b>Close</b> or Esc closes it. A <b>Switch bot</b> row at the bottom switches to the other bot and shows its prompt. The viewer cannot edit anything. Clicking a bot name in a reply frame still switches bots as before. The viewer reads <code>GET /horizon/agents/&lt;slug&gt;</code>, which answers only for slugs in the loaded bot list.</p>
+<h3>Chat-list bots (HD-80)</h3>
+<p>Open the chat list (olive Tools menu &rarr; <b>Chat list</b>). Above the chats there is a <b>Bots</b> block with one square olive entry per bot found in <code>agents/*/agent.md</code> (read from <code>GET /horizon/agents</code>, the same data the Bot row uses): emoji, name, and running totals, for example <code>1 chat &middot; 2 msgs &middot; 7,605 tok</code>.</p>
+<ul>
+<li><b>Click an entry</b> to open that bot's own persistent chat (its most recent one; a new one the first time). The bot's agent and model are applied through the same <code>pickAgent</code>/<code>selectModel</code> path as the Bot row. The chat survives a reload and a new tab. The <b>+</b> on an entry starts another chat with that bot (an empty one is reused).</li>
+<li><b>Where it is stored:</b> chats stay in the browser's localStorage chat list. A chat opened from an entry gets one extra field, <code>botSlug</code>, in its stored JSON. Existing chats have no such field, stay visible and are untouched. Inside such a chat the bot is always its own bot, even in a fresh tab.</li>
+<li><b>Totals</b> only count chats that carry that bot's <code>botSlug</code> and have at least one message: chats, messages (user and assistant), and tokens. Tokens are the <code>usage.total_tokens</code> the model's reply really reported (stored with the reply). If only some replies reported usage the entry says so, e.g. <code>(3/4)</code>; if none did, no token figure is shown. Nothing is estimated. The token total includes the prompt tokens each turn sends (the system prompt and history), not only the reply text.</li>
+<li><b>Olive-tree picks are scratch.</b> Choosing a bot in the Bot row, the input-bar pill or a reply label never tags a chat, so those chats never count toward any total (they carry no <code>botSlug</code>). If you do that while inside a bot's persistent chat, Horizon leaves that chat alone and moves you to a fresh, untagged scratch chat with the picked bot, so the persistent chat and its totals do not change.</li>
+</ul>
+<h3>Text size</h3>
+<p>The page's root text size went from 16.8px to 18px: the root rule in <code>static/css/horizon-theme.css</code> changed from 105% to 112.5%, and the fixed px font sizes were scaled by &times;1.0714.</p>
+<h3>Data flow</h3>
+<ol><li>The page loads the bot list from <code>GET /horizon/agents</code>.</li><li>When the chosen bot's backend matches the model of the request, the page adds <code>horizon_agent: "&lt;slug&gt;"</code> to the chat request. The server removes that field, then uses the bot's prompt as the system prompt (the Grok path still adds its runtime capabilities list), offers only the bot's skills in the SKILLS catalog, writes the bot's emoji and name into the reply frame, and answers with the header <code>X-Horizon-Agent: &lt;slug&gt;</code>.</li><li>The input-bar pill reads one bot with <code>GET /horizon/agents/&lt;slug&gt;</code> (frontmatter fields plus <code>body</code>).</li><li>With no bot chosen, an unknown bot, or no <code>agents/</code> folder, Horizon uses the prompt files exactly as before.</li></ol>
+<h3>Key files and settings</h3>
+<ul><li><code>agents/horizon/agent.md</code>, <code>agents/zenith/agent.md</code>, <code>agents/README.md</code>, <code>skills/horizon-console/skill.md</code></li><li><code>server/src/agents.rs</code> (loader, checks and tests), <code>promptpick.rs</code> (<code>apply_label_named</code>), <code>skills.rs</code> (the catalog filter), <code>main.rs</code> (<code>horizon_agent</code> and the <code>/horizon/agents</code> routes)</li><li><code>rendered/chat.html</code> (Bot row, menu, input-bar prompt viewer), <code>static/css/horizon-theme.css</code> (the HD-79 blocks)</li><li>Architecture diagram: the spec <code>media/horizon-help-arch.json</code> now shows <code>agents/</code> (agent.md: &#x1F305; Horizon, &#x2601;&#xFE0F; Zenith), the link to <code>skills/</code>, and <code>prompts/</code> as the legacy fallback. See <a href="#archify">Archify integration</a>.</li></ul>
+<h3>Limits</h3>
+<ul><li>Each agent.md got a copy of its prompt when it was made, so editing one does not change the other.</li><li>There is no page for creating or editing agents yet. Since HD-81 the /newbot wizard makes agent.md bots.</li><li>Backup prompt files never show as bots, but they still show in the Advanced prompt-file list.</li></ul>
+<h3>Not yet built</h3>
+<ul><li>Filtering the existing chat list by bot: the Bots block opens a bot's chat, but the normal list below it is not filtered.</li><li>Token totals for local (Qwen) replies were only proven with a mocked reply; they depend on the local server sending usage.</li><li>The Archify workflow tab.</li></ul>
+<h3>Status</h3>
+<p>Checked by hd80_promote.py on 127.0.0.1:8091, <DESKTOP_LAN_IP>:8091, root rule 112.5% served (browser check not available).</p>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+<section id="hd81-newbot-agents">
+<h2>Create and delete bots: agent bots (HD-81)</h2>
+<p><b>Create.</b> The <b>+ Create new bot</b> entry (or typing <code>/newbot</code>) runs the agentic wizard: it asks for your general idea, the local Qwen model asks two to four follow-up questions one at a time, then drafts a name, emoji, description and instructions and shows a preview card. Type <b>yes</b> or <b>save</b> to save it, or <b>cancel</b> at any point. The one-line form <code>/newbot name | emoji | description | instructions</code> saves straight away.</p>
+<p>Saving writes an <b>agent bot</b>, <code>agents/&lt;name&gt;/agent.md</code>, in the same format as Horizon and Zenith: <code>name</code>, <code>emoji</code>, <code>slug</code>, <code>backend: local</code>, <code>model</code> (the Horizon agent's local model), <code>skills</code> (empty unless the draft names an existing skill) and <code>description</code>. The body is the bot's instructions followed by Horizon's answer-frame blocks (IDENTITY, FRAME, CLOSING, RULE_ORDER, FORMATTING, CODE), copied from the Horizon agent, so replies come in the same olive frame with the bot's own label and the OPTIONS line. The file is checked with the same parser <code>/horizon/agents</code> uses before it is written, written atomically, read back and checked in the bot list, and removed again on any mismatch. Names that already exist (including <code>horizon</code> and <code>zenith</code>) and reserved names are refused, never overwritten. <code>POST /horizon/skills/new</code> uses the same save.</p>
+<p>The new bot shows up at once in the Bot row menu and in the chat-list <b>Bots</b> block, with no restart and no page reload. The wizard no longer writes <code>skills/</code> or <code>media/leia/skill-index.md</code>.</p>
+<p><b>Delete.</b> <code>/deletebot</code> (also the <b>&minus; Delete bot</b> entry in the advanced prompt-file menu, which types it for you) lists the bots you can delete. <code>/deletebot name</code> asks, <code>/deletebot name confirm</code> deletes. A name that is only an agent bot removes <code>agents/&lt;name&gt;/</code>; a name that is only a skill bot removes <code>skills/&lt;name&gt;/</code> and its index line as before; if a name is both, use <code>agent:name</code> or <code>skill:name</code>. Agent bots are backed up to <code>backups/agents/&lt;name&gt;-&lt;stamp&gt;/</code> first, the copy is verified, the folder is removed, and the bot is checked to be gone from <code>/horizon/agents</code>; on any mismatch the folder is restored from the backup. <b>Horizon, Zenith, the reserved names, everything under <code>prompts/</code> (including horizon-system.txt and grok-system.txt), path tricks and symlinks are always refused.</b> <code>POST /horizon/skills/delete {"name": "...", "kind": "agent|skill"}</code> follows the same rules. The bot disappears from the Bot row menu and the chat-list Bots right after the confirm reply; its saved chats are not deleted.</p>
+<p class="hz-detail">Live since 20261210-014324 and checked by hd81_promote.py: http://127.0.0.1:8091 | http://<DESKTOP_LAN_IP>:8091 | chat /newbot one-line saved agents/hd81-live-check/agent.md in the shipped format with the answer frame (FRAME identical to Horizon's), listed on every base, reserved names refused; /deletebot removed it through the real path (backup byte-identical, gone from /horizon/agents, 404), horizon/zenith/reserved/prompts refused, skills/ + skill-index.md + css + horizon.json + horizon/zenith agents + prompts unchanged.</p>
+</section>
+<section id="hd100-intent-rule">
+<h2>Fleet rule: intent, validate, execute, verify (HD-100)</h2>
+<p><b>Live-verified 2026-12-10 04:42 PT by script 20261210-044107-hd100.</b></p>
+<h3>The rule</h3>
+<p>This is the standard for every Horizon bot. On a bot-to-bot handoff a bot states its <b>intent</b>, <b>validates</b> the facts it was handed against live state, and only then <b>executes</b>. On a solo task it states its intent and executes. After either it double-verifies that the result landed before it says it is done. The identical block, marked <code>[HD-100 INTENT RULE]</code> &hellip; <code>[/HD-100 INTENT RULE]</code>, sits at the end of the <code>agent.md</code> of: archivist, horizon, librarian, scout, studio, zenith.</p>
+<h3>Archivist: read-only memory bot</h3>
+<ul>
+<li><b>Name and file:</b> &#x1F5C4;&#xFE0F; Archivist, <code>agents/archivist/agent.md</code>, skill <code>skills/lan-rag/skill.md</code>.</li>
+<li><b>Embedding model:</b> Qwen3-Embedding-0.6B (1024 dimensions), full-precision weights run locally on the Desktop CPU with PyTorch. The store was embedded by the Studio with the 4-bit DWQ build of the same model: mean cosine 0.958, lowest 0.956.</li>
+<li><b>Tools (read-only, no write tools exist):</b> <code>hzrag__query</code>, <code>hzrag__stats</code>, <code>hzrag__list_collections</code>, served by <code>tools/hzrag-mcp.py</code> from a LAN copy of the Hermes Chroma store (collection <code>agent-memory</code>). Nothing leaves the LAN.</li>
+<li><b>Verified sample query:</b> <code>what does Blake&#x27;s agent memory say?</code> returned <code>session_mary_sue</code> at distance 0.6862: &ldquo;Session: RAG System Status Check (August 10, 2026) Key findings: - RAG collection &#x27;agent-memory&#x27; exists with 1 test document only - ChromaDB located at ~/.herme&rdquo;.</li>
+</ul>
+<p class="top"><a href="#top">&uarr; back to top</a></p>
+</section>
+</body>
+</html>

@@ -1,0 +1,2 @@
+hz-dev scratch file for HD-31 tool tests
+# HD-31 test edit by Qwen (grok replace ok)

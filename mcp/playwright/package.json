@@ -1,0 +1,11 @@
+{
+  "name": "horizon-mcp-playwright",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Horizon local stdio MCP server backed by Playwright and system Chromium",
+  "main": "server.mjs",
+  "dependencies": {
+    "playwright": "1.65.2"
+  }
+}

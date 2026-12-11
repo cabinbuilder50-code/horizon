@@ -1,0 +1,16 @@
+{
+  "created": "2026-12-10T17:07:14-08:00",
+  "detected_from": "horizon.json",
+  "files": {
+    "archive": "archive/",
+    "dials": "dials.json",
+    "history": "history.json",
+    "notes": "keeper.md",
+    "per_bot": "<bot>/{results.csv,settings.json,ranges.json,recommendations.json}",
+    "recommendations": "recommendations.json"
+  },
+  "keeper": "agents/benchmark/profiles/Qwen4-35B-A3B-oQ4e-mtp/",
+  "model_id": "Qwen4-35B-A3B-oQ4e-mtp",
+  "schema": 1,
+  "status": "proposed, not applied: nothing here changes bot settings"
+}

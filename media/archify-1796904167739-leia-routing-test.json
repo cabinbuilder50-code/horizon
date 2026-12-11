@@ -1,0 +1,90 @@
+{
+  "diagram_type": "sequence",
+  "messages": [
+    {
+      "from": "blake",
+      "id": "m1",
+      "label": "ask",
+      "to": "horizon",
+      "variant": "default",
+      "y": 170
+    },
+    {
+      "from": "horizon",
+      "id": "m2",
+      "label": "load skill",
+      "to": "leia",
+      "variant": "default",
+      "y": 206
+    },
+    {
+      "from": "leia",
+      "id": "m3",
+      "label": "read file",
+      "to": "skill",
+      "variant": "default",
+      "y": 242
+    },
+    {
+      "from": "skill",
+      "id": "m4",
+      "label": "skill text",
+      "to": "leia",
+      "variant": "return",
+      "y": 278
+    },
+    {
+      "from": "leia",
+      "id": "m5",
+      "label": "instructions",
+      "to": "horizon",
+      "variant": "return",
+      "y": 314
+    },
+    {
+      "from": "horizon",
+      "id": "m6",
+      "label": "reply",
+      "to": "answer",
+      "variant": "emphasis",
+      "y": 350
+    }
+  ],
+  "meta": {
+    "column_fit": "spread",
+    "quality_profile": "standard",
+    "title": "Leia routing test flow",
+    "viewBox": [
+      900,
+      480
+    ]
+  },
+  "participants": [
+    {
+      "id": "blake",
+      "label": "Blake",
+      "type": "external"
+    },
+    {
+      "id": "horizon",
+      "label": "Horizon",
+      "type": "backend"
+    },
+    {
+      "id": "leia",
+      "label": "Leia",
+      "type": "messagebus"
+    },
+    {
+      "id": "skill",
+      "label": "skill.md",
+      "type": "database"
+    },
+    {
+      "id": "answer",
+      "label": "Answer",
+      "type": "frontend"
+    }
+  ],
+  "schema_version": 1
+}

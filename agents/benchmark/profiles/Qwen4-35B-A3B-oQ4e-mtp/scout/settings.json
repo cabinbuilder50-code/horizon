@@ -1,0 +1,21 @@
+{
+  "agent_frontmatter": {
+    "backend": "local",
+    "description": "Sourced web research through local search, with citations",
+    "emoji": "🔎",
+    "model": "Qwen4-35B-A3B-oQ4e-mtp",
+    "name": "Scout",
+    "skills": "[web-research, page-check]",
+    "slug": "scout"
+  },
+  "backend": "local",
+  "bot": "scout",
+  "bot_params": null,
+  "dry_run": false,
+  "model": "Qwen4-35B-A3B-oQ4e-mtp",
+  "rows_added": 1,
+  "run_id": "sw-1210-151900-scout",
+  "run_model": "Qwen4-35B-A3B-oQ4e-mtp",
+  "thinking_budget": null,
+  "timestamp": "2026-12-10T15:32:04-08:00"
+}

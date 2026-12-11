@@ -1,0 +1,81 @@
+{
+  "cards": [
+    {
+      "dot": "cyan",
+      "items": [
+        "/help serves the wiki interface",
+        "/media hosts locked-down Open link",
+        "Architecture diagram embedded in wiki"
+      ],
+      "title": "Route Structure"
+    }
+  ],
+  "components": [
+    {
+      "col": 0,
+      "id": "user",
+      "label": "User Browser",
+      "row": 0,
+      "type": "frontend"
+    },
+    {
+      "col": 1,
+      "id": "app",
+      "label": "Application Server",
+      "row": 0,
+      "sublabel": "/help + /media routes",
+      "type": "backend"
+    },
+    {
+      "col": 2,
+      "id": "wiki",
+      "label": "Reference Wiki",
+      "row": 0,
+      "sublabel": "Horizon docs",
+      "type": "database"
+    },
+    {
+      "col": 2,
+      "id": "media",
+      "label": "Media Store",
+      "row": 1,
+      "sublabel": "/media locked-down",
+      "type": "security"
+    }
+  ],
+  "connections": [
+    {
+      "from": "user",
+      "id": "user-app",
+      "label": "HTTPS",
+      "to": "app",
+      "variant": "security"
+    },
+    {
+      "from": "app",
+      "id": "app-wiki",
+      "label": "wiki render",
+      "to": "wiki",
+      "variant": "default"
+    },
+    {
+      "from": "app",
+      "id": "app-media",
+      "label": "restricted",
+      "to": "media",
+      "variant": "security"
+    }
+  ],
+  "diagram_type": "architecture",
+  "layout": {
+    "cols": 3,
+    "gapX": 160,
+    "gapY": 90,
+    "mode": "grid"
+  },
+  "meta": {
+    "quality_profile": "standard",
+    "title": "Horizon Reference Wiki Architecture"
+  },
+  "schema_version": 1
+}

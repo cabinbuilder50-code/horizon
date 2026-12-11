@@ -1,0 +1,163 @@
+== hd-64 20261207-230503 ==
+service: active  HEAD: ebed086  backup suffix: .bak.20261207-230503-hd64
+== 0. preconditions (read-only) ==
+base files match the build base (sha256)
+mcp_allowed_tools has horizon__leia: True | entries: 15
+cage state at start: True
+== 0b. Cage evidence (read-only, PT) ==
+server starts logged: 30 | cage_enabled at start: true x1, false x29
+  start 12-07 20:47:24 PT cage_enabled=false
+  start 12-07 21:32:06 PT cage_enabled=false
+  start 12-07 22:11:40 PT cage_enabled=false
+route toggles in the log (12): 12-06 23:01:15 PT=false 12-06 23:01:21 PT=true 12-06 23:02:02 PT=false 12-07 22:17:58 PT=true 12-07 22:18:04 PT=false 12-07 22:19:04 PT=true 12-07 22:19:34 PT=false 12-07 22:20:08 PT=true 12-07 22:21:41 PT=false 12-07 22:21:44 PT=true 12-07 22:23:11 PT=false 12-07 22:23:18 PT=true
+speaks: 24 (first 12-06 21:17:08 PT, last 12-07 22:22:41 PT) | skipped-while-off: 223 (first 12-06 23:01:21 PT, last 12-07 22:20:01 PT)
+horizon.json cage_enabled across backups (changes only):
+  12-06 18:12:20 PT horizon.json.bak.20261206-183121 -> (absent=default on)
+  12-06 23:02:02 PT horizon.json.bak.20261206-233018 -> False
+  12-07 22:23:18 PT horizon.json -> True
+EVIDENCE_ON_BEFORE=yes
+-- speak helpers (read-only grep, ~/.local/bin is not edited) --
+alba-omlx-speak: 18368 bytes; stop/cancel option lines: 0; ducking/trap lines:
+2:# Company-voice ear: screen text → Desktop Ear Qwen (:8767 ear-qwen-3b) → strip → Piper.
+7:# Seat: --seat or env CAGE_SEAT (OpenBot bot_id) -> exported to grok-piper-say (tone + queue state).
+45:    "audio.speak_volume_pct":"speak_volume_pct","audio.duck_pct":"duck_pct",
+46:    "piper.base":"piper_base","piper.model":"piper_model",
+81:# Dup key for grok-piper-say = original input (Ear wording varies run to run).
+109:# media-piper-say is ungated. Bypass: CAGE_SPEAK_FORCE=1
+158:# verbatim (cleaned) to grok-piper-say via stdin. Knobs: ear.bypass_list_items / ear.bypass_chars.
+161:  GPS_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/grok-piper-say" GPS_SEAT="$CAGE_SEAT" GPS_CHARS="${#TEXT}" \
+173:  exec "$HOME/.local/bin/grok-piper-say" <<<"$TEXT"
+331:    _ear_log error ear_label_only "refusing Piper — only reasoning/label left"
+332:    echo "alba-omlx-speak: refusing Piper (label-only ear output)" >&2
+342:# Pre-Piper: sentence-cycle collapse. Keep the first pass of a repeated
+grok-piper-say: 32271 bytes; stop/cancel option lines: 0; ducking/trap lines:
+2:# Speak text via Desktop Piper (en_GB-alba-medium) over local audio.
+3:# Duck OTHER apps by lowering volume (NOT mute) so PipeWire/WirePlumber
+7:# Env: CAGE_SEAT (seat id -> voices.seats tone + state/events), PIPER_LENGTH_SCALE, PIPER_TTS_URL.
+8:# State: $XDG_RUNTIME_DIR/grok-piper-say/{state.json,events.jsonl,speak.pid,speak.lock}
+15:  ALBA_EAR_LOG_SOURCE=grok-piper-say "$HOME/.local/bin/alba-ear-log" "$level" "$event" "$detail" 2>/dev/null || true
+36:  aliases={"audio.speak_volume_pct":"speak_volume_pct","audio.duck_pct":"duck_pct","piper.base":"piper_base","piper.model":"piper_model"}
+47:# duck_pct from cage.json; PIPER_DUCK_PCT env wins
+48:if [ -z "${PIPER_DUCK_PCT:-}" ]; then
+49:  PIPER_DUCK_PCT="$(_cage_get audio.duck_pct 8)"
+52:PIPER_DUCK_PCT="$(printf '%s' "$PIPER_DUCK_PCT" | tr -cd '0-9')"
+53:[ -n "$PIPER_DUCK_PCT" ] || PIPER_DUCK_PCT=8
+55:# speak_volume_pct = Cage voice loudness (not desk sink). Env PIPER_SPEAK_VOLUME_PCT wins.
+(Horizon does not need a stop option: it tracks the process group it spawns and signals only that)
+pre-existing newprompt/prompt-index backups: 3
+== 1. backups ==
+backup server/src/main.rs.bak.20261207-230503-hd64
+backup server/src/lazytools.rs.bak.20261207-230503-hd64
+backup server/src/leiastat.rs.bak.20261207-230503-hd64
+backup server/src/grok.rs.bak.20261207-230503-hd64
+backup rendered/chat.html.bak.20261207-230503-hd64
+backup static/horizon/hz-chat-ux.js.bak.20261207-230503-hd64
+backup static/horizon/cage-toggle.js.bak.20261207-230503-hd64
+backup media/horizon-help.html.bak.20261207-230503-hd64
+backup horizon.json.bak.20261207-230503-hd64
+backup bin/horizon-server.bak.20261207-230503-hd64
+== 2. edits ==
+PASS: files in place
+== 3. cargo build --release + cargo test ==
+    |        ^^^^^^^^^^
+
+warning: `horizon-server` (bin "horizon-server") generated 3 warnings
+    Finished `release` profile [optimized] target(s) in 3.72s
+test result: ok. 129 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+PASS: cargo test passed: test result: ok. 129 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+== 4. install binary + restart ==
+service: active health: 200
+cage after restart (persisted from horizon.json): {"enabled":true}  startup log: cage_enabled=true
+== 5. live tests at http://127.0.0.1:8091 ==
+allowed tools in the listing: 14; test tool X=hz__list (safe to run) Y=localweb__scrape
+-- (R) Leia router, live --
+Qwen path chat with tools -> HTTP 200: ok
+[1796713515] LEIA tools full_bytes=6876 sent_bytes=1063 expanded=["localweb__search"]
+execute hz__list without a load -> HTTP 403: {"error":"hz__list was not loaded through horizon__leia in this conversation, so it was not run. Call horizon__leia with {\"name\":\"hz__list\"} first, then call hz__list again."}
+[1796713516] LEIA REFUSED name=hz__list reason=not loaded through horizon__leia (model told to call it first) us=0
+PASS: (R1) unloaded hz__list refused (403, tells the model to call horizon__leia), logged with us=0, shown in /horizon/leia/status
+execute hz__list after the Leia load -> HTTP 200: {"result":{"content":[{"text":"./\n  .gitignore  326b  12-07 19:52\n  .gitignore.bak.20261207-185208  231b  12-07 18:51\n  .gitignore.bak.20261207-185229  231b 
+PASS: (R2) after the Leia load hz__list runs (HTTP 200); Leia load took 43 us
+execute localweb__search with no load -> HTTP 200: {"tool_name":"search","content":"1. Black hole signal is real but not from the point of no return, study suggests\n   UR
+PASS: (R3) localweb__search works without a Leia load (HTTP 200)
+execute a tool outside mcp_allowed_tools -> HTTP 403: {"error":"tool not allowed: zz__not_allowed_tool"}
+PASS: (R4) mcp_allowed_tools gate unchanged (its own 403 message, before the Leia gate)
+-- (G) Grok path: request body built, no network call --
+tools array byte-identical across 3 turns (1063 bytes); names=['horizon__leia', 'localweb__search']; system text identical (19296 chars); conv_id=hz-71bef91c16659cd7; catalog covers all 14 allowed tools
+[1796713517] LEIA grok tools stable full_bytes=6876 sent_bytes=1063 auto_lines=14 conv=hz-71bef91c16659cd7 us=210
+PASS: (G) Grok-path request body: tools array byte-identical across turns, Leia + ALWAYS only, catalog in the system text, stable conv id (x-grok-conv-id header unit-tested in curl_config); no Grok call made
+-- (K) auto catalog route --
+grok-system.txt: 14 tools covered (0 from the prompt's own TOOLS lines, 14 auto from descriptions)
+horizon-system.txt: 14 tools covered (14 from the prompt's own TOOLS lines, 0 auto from descriptions)
+PASS: (K) auto catalog covers every allowed tool; prompt TOOLS lines override
+-- (C) Cage toggle: what already worked, what was fixed --
+-- (C0/C1) what already worked (re-proven): the POST flips the live state at once, no restart; log lines are now cage: on / cage: off --
+POST off -> {"enabled":false,"interrupted":[459079]}
+POST on -> {"enabled":true,"interrupted":[]}
+[1796713517] cage: off (interrupted pid=459079)
+[1796713517] cage: on
+PASS: (C1) toggle takes effect immediately; log lines are 'cage: on' / 'cage: off'
+-- (C2) button label and tooltip, headless click through the real button --
+UI_BEFORE: {"on":true,"title":"Speak replies through Cage on the Desktop speakers (now on; click to turn off)","label":"Cage on"}
+UI_CLICK1: {"on":false,"title":"Speak replies through Cage on the Desktop speakers (now off; click to turn on)","label":"Cage off"}
+UI_CLICK2: {"on":true,"title":"Speak replies through Cage on the Desktop speakers (now on; click to turn off)","label":"Cage on"}
+PASS: (C2) button shows 'Cage on/off' with the tooltip 'Speak replies through Cage on the Desktop speakers'; real clicks flip the server state
+-- (C3) interrupt: long speak, toggle off within 2 s --
+story chat -> HTTP 200
+[1796713542] CAGE speak spawned seat=horizon chars=1645 pid=460061
+speak pid=460061 alive; processes in its group: 460061(bash) 
+POST off -> {"enabled":false,"interrupted":[460061]}
+[1796713542] cage: off (interrupted pid=460061)
+pw-play or piper processes on the box now (any bot): 0
+ducked media: before speak: (no playerctl) | during speak: (no playerctl) | after interrupt: (no playerctl)
+PASS: (C3) toggle off killed speak pid=460061 and its whole group within 2.5 s; nothing left in the group; log 'cage: off (interrupted pid=460061)'
+-- (C4) off: next reply is skipped --
+PASS: (C4) reply while off logs 'cage: skipped (off)', nothing spoken
+-- (C5) persistence across a restart (off) --
+"cage_enabled": false
+PASS: (C5) off persisted in horizon.json and across a restart; startup log reflects it
+-- (C6) on again: next reply speaks, and survives a restart --
+[1796713550] CAGE speak spawned seat=horizon chars=2 pid=460338
+PASS: (C6) after toggling on the next reply spoke (CAGE speak spawned); on persisted across a restart; startup log shows cage_enabled=true
+-- (C7) final state --
+cage left at: True (it was True when this chain started; per the evidence above it was on before Dec 6 23:02 PT and Blake turned it on at 22:23 PT tonight)
+-- (f) cleanup, log and version --
+PASS: (cleanup fix) pre-existing newprompt/prompt-index backups intact (3 now, 3 before); cleanup only removes files this chain created
+GET /horizon/version -> HTTP 200
+new error lines since restart (panic, ERROR, upstream:, HTTP 5xx): 0
+PASS: (f) /horizon/version 200 and no new errors in horizon.log
+== 6. wiki (/horizon/help source) ==
+wiki paragraphs added: 3
+GET /horizon/help -> HTTP 200; new paragraphs rendered: 3
+PASS: wiki paragraphs live at /horizon/help
+== 7. commit only our files ==
+ media/horizon-help.html       |   3 +
+ rendered/chat.html            |   6 +-
+ server/src/grok.rs            |  32 +++-
+ server/src/lazytools.rs       | 335 +++++++++++++++++++++++++++++++++++++++++-
+ server/src/leiastat.rs        |   4 +
+ server/src/main.rs            | 248 ++++++++++++++++++++++++++++++-
+ static/horizon/cage-toggle.js |  18 ++-
+ static/horizon/hz-chat-ux.js  |   2 +-
+ 8 files changed, 634 insertions(+), 14 deletions(-)
+[main 1ba74a8] Leia as mandatory MCP router (refuse unloaded tools, us= log), stable Grok tools array + auto catalog + x-grok-conv-id, cleanup fix; Cage toggle: tooltip/label, cage: on|off logs, interrupt speech on off
+ 8 files changed, 634 insertions(+), 14 deletions(-)
+commit: 1ba74a8 2026-12-07 23:05:55 -0800 Leia as mandatory MCP router (refuse unloaded tools, us= log), stable Grok tools array + auto catalog + x-grok-conv-id, cleanup fix; Cage toggle: tooltip/label, cage: on|off logs, interrupt speech on off
+files in commit:
+ media/horizon-help.html       |   3 +
+ rendered/chat.html            |   6 +-
+ server/src/grok.rs            |  32 +++-
+ server/src/lazytools.rs       | 335 +++++++++++++++++++++++++++++++++++++++++-
+ server/src/leiastat.rs        |   4 +
+ server/src/main.rs            | 248 ++++++++++++++++++++++++++++++-
+ static/horizon/cage-toggle.js |  18 ++-
+ static/horizon/hz-chat-ux.js  |   2 +-
+ 8 files changed, 634 insertions(+), 14 deletions(-)
+== 8. push (write-only token file, never printed) ==
+To http://<DESKTOP_LAN_IP>:3300/blake/horizon.git
+   ebed086..1ba74a8  main -> main
+push exit: 0
+local HEAD: 1ba74a8  forgejo/main: 1ba74a8
+== SUMMARY ==
+RESULT: OK (clean run). commit=1ba74a8 push_exit=0 head_equals_forgejo_main=yes backup_suffix=.bak.20261207-230503-hd64 browser_checks=passed router=tested interrupt=proven cage_final=True
+us: refusal=0 leia_load=43 qwen_auto_catalog=n/a grok_shaping=210
